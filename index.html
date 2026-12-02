@@ -27,7 +27,7 @@ section{padding:16px;opacity:0;transform:translateY(24px);transition:opacity .8s
 .banner{margin:-16px -16px 0;height:100px;background:repeating-linear-gradient(45deg,transparent 0 13px,#0006 13px 14px),repeating-linear-gradient(-45deg,transparent 0 13px,#0006 13px 14px),linear-gradient(100deg,#eee,#222 75%);background-size:auto,auto,cover}
 .head{display:flex;align-items:center;gap:14px;margin-top:-40px}
 .ava{position:relative;width:84px;height:84px;flex:none;border-radius:50%;border:3px solid #fff;box-shadow:0 8px 22px #0004;background:linear-gradient(150deg,#555,#111) center/cover;display:grid;place-items:center;color:#fff;font:700 34px "Pixelify Sans",monospace}
-.moon{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:#fff;color:#222;font:14px/24px system-ui;text-align:center}
+.moon{position:absolute;right:0;bottom:0;width:22px;height:22px;border-radius:50%;background:#6b6e80;border:3px solid #12131d;z-index:2;display:none}
 .bubble{background:#ffffffd9;padding:7px 12px;border-radius:10px;font-size:13px;animation:float 3s ease-in-out infinite alternate}
 @keyframes float{to{transform:translateY(-5px)}}
 .nick{font:700 30px "Pixelify Sans",monospace;letter-spacing:1px}
@@ -71,7 +71,6 @@ section,.gate{background:#12131d;border:1px solid var(--line);border-radius:3px;
 .banner{height:120px;background:center 30%/cover;filter:brightness(.75)}
 .ava{width:92px;height:92px;border:2px solid #a9abcd;border-radius:3px;box-shadow:none}
 .head{align-items:flex-end;margin-top:-38px}
-.moon{display:none}
 .bubble{background:#1b1d2b;border:1px solid var(--line);border-radius:2px;animation:none}
 #profile .nick{margin-top:10px}
 h2{border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:8px}
@@ -145,12 +144,11 @@ label.eqv.gl.open #vol{opacity:1;pointer-events:auto}
 #enter .nick{font-size:24px;color:#fff}
 #enter .dim{position:absolute;bottom:calc(48px + env(safe-area-inset-bottom,0px));color:#cfd0e2;border:1px solid #ffffff2e;border-radius:99px;padding:10px 22px;animation:hint 2.2s ease-in-out infinite}
 @keyframes hint{50%{opacity:.5;transform:translateY(-5px)}}
-#dot{width:12px;height:12px;border-radius:50%;background:#6b6e80;justify-self:center}
-#dact{white-space:pre-line;overflow-wrap:anywhere}
+#dstate{white-space:pre-line;overflow-wrap:anywhere;margin-top:2px}
 #badges{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#badges:empty{display:none}
 .badge{display:flex;align-items:center;gap:5px;background:#1b1d2b;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700}
 .badge img{width:14px;height:14px}.badge.icon{background:none;padding:0}.badge.icon img{width:22px;height:22px}
-.ava .deco{position:absolute;left:-12.2px;top:-12.2px;width:110.4px;height:110.4px;max-width:none;pointer-events:none}
+.ava .deco{position:absolute;left:-12.2px;top:-12.2px;width:110.4px;height:110.4px;max-width:none;pointer-events:none;z-index:1}
 .ava .moon.on{display:block}
 #acts{display:grid;gap:8px;margin:8px 0}
 .act{background:#1b1d2b;border-radius:12px;padding:10px;display:flex;gap:12px;align-items:center}
@@ -209,18 +207,18 @@ section{transition:opacity 1.1s ease,transform 1.3s var(--e),border-color .5s ea
 <main>
 <section id="profile">
   <div class="banner" id="banner"></div>
-  <div class="head"><div class="ava" id="ava"><span class="moon">☾</span></div><div class="bubble" data-k="bubble"></div></div>
+  <div class="head"><div class="ava" id="ava"><span class="moon"></span></div><div class="bubble" data-k="bubble"></div></div>
   <div class="nick" data-k="nick"></div>
   <div id="badges"></div>
   <div class="dim"><span data-k="handle"></span> • <span data-k="pronouns"></span></div>
-  <div class="dim">с нами с <span data-k="since"></span></div>
+  <div class="dim">в Discord с <span data-k="since"></span></div>
   <div class="btns"><a class="b main" id="msg" target="_blank" rel="noopener">Написать</a><a class="b" id="mail" aria-label="Почта"><svg class="brand" viewBox="0 0 512 512"><path fill="currentColor" d="M256 64C150 64 64 150 64 256s86 192 192 192c17.7 0 32 14.3 32 32s-14.3 32-32 32C114.6 512 0 397.4 0 256S114.6 0 256 0 512 114.6 512 256l0 32c0 53-43 96-96 96-29.3 0-55.6-13.2-73.2-33.9-22.8 21-53.3 33.9-86.8 33.9-70.7 0-128-57.3-128-128s57.3-128 128-128c27.9 0 53.7 8.9 74.7 24.1 5.7-5 13.1-8.1 21.3-8.1 17.7 0 32 14.3 32 32l0 112c0 17.7 14.3 32 32 32s32-14.3 32-32l0-32c0-106-86-192-192-192zm64 192a64 64 0 1 0 -128 0 64 64 0 1 0 128 0z"/></svg></a><button class="b" id="copy" style="border:0;font:inherit;cursor:pointer" aria-label="Скопировать ссылку"><svg class="brand" viewBox="0 0 576 512"><path fill="currentColor" d="M419.5 96c-16.6 0-32.7 4.5-46.8 12.7-15.8-16-34.2-29.4-54.5-39.5 28.2-24 64.1-37.2 101.3-37.2 86.4 0 156.5 70 156.5 156.5 0 41.5-16.5 81.3-45.8 110.6l-71.1 71.1c-29.3 29.3-69.1 45.8-110.6 45.8-86.4 0-156.5-70-156.5-156.5 0-1.5 0-3 .1-4.5 .5-17.7 15.2-31.6 32.9-31.1s31.6 15.2 31.1 32.9c0 .9 0 1.8 0 2.6 0 51.1 41.4 92.5 92.5 92.5 24.5 0 48-9.7 65.4-27.1l71.1-71.1c17.3-17.3 27.1-40.9 27.1-65.4 0-51.1-41.4-92.5-92.5-92.5zM275.2 173.3c-1.9-.8-3.8-1.9-5.5-3.1-12.6-6.5-27-10.2-42.1-10.2-24.5 0-48 9.7-65.4 27.1L91.1 258.2c-17.3 17.3-27.1 40.9-27.1 65.4 0 51.1 41.4 92.5 92.5 92.5 16.5 0 32.6-4.4 46.7-12.6 15.8 16 34.2 29.4 54.6 39.5-28.2 23.9-64 37.2-101.3 37.2-86.4 0-156.5-70-156.5-156.5 0-41.5 16.5-81.3 45.8-110.6l71.1-71.1c29.3-29.3 69.1-45.8 110.6-45.8 86.6 0 156.5 70.6 156.5 156.9 0 1.3 0 2.6 0 3.9-.4 17.7-15.1 31.6-32.8 31.2s-31.6-15.1-31.2-32.8c0-.8 0-1.5 0-2.3 0-33.7-18-63.3-44.8-79.6z"/></svg></button></div>
   <h2>Bio</h2><div id="bio"></div>
   <h2>Connections</h2><div class="links" id="links"></div>
 </section>
 <section id="act">
   <b>Activity</b>
-  <div id="dstate" class="dim"></div>
+  <div id="dstate" class="dim">загрузка…</div>
   <div id="acts"></div>
   <div class="now" style="margin-top:8px"><small>Трек на сайте</small><div class="cover" id="cover"></div><div><div data-k="song"></div><div class="dim" data-k="artist"></div></div>
     <div class="ctl"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Перемотка">
@@ -239,16 +237,16 @@ section{transition:opacity 1.1s ease,transform 1.3s var(--e),border-color .5s ea
 const C = {
   nick:"nickname", handle:"username", pronouns:"he/him", since:"2026", bubble:"тут твой статус",
   bio:"пару слов о себе\nчем занимаешься\nи что угодно ещё",
-  avatar:"39775573b955e45f8333489ade73a1e1.jpg", banner:"133208e9c9f21391b62caa1514e23643.jpg", cover:"600x600cc.webp", music:"cowboyclicker - lifestyle (prod. nepuhz).mp3",   // имена твоих файлов
+  avatar:"39775573b955e45f8333489ade73a1e1.jpg", banner:"133208e9c9f21391b62caa1514e23643.jpg", cover:"600x600cc.webp", music:"cowboyclicker - lifestyle (prod. nepuhz).mp3",
   song:"lifestyle", artist:"cowboyclicker",
   // [секунда, строка]
   lyrics:[[0,"♪"]],
   message:"https://t.me/notspells", email:"",
   discordId:"1549111934392209601",
-  discordAvatar:false,   // false = оставить свою картинку
+  discordAvatar:true,    // true = брать аватарку напрямую из Discord
   badges:[],            // свои бейджи текстом, например ["Nitro","Booster"]
-  // ссылка без http копируется по тапу
-  links:[["discord","gothspells","gothspells"],["tg","@notspells","https://t.me/notspells"],["game","noncefal","https://steamcommunity.com/id/noncefal"],["project","project:necro","https://t.me/necrovisual"]]
+  // ссылка без http копируется по тапу (discord подтянется сам по ID)
+  links:[["discord","username","username"],["tg","@notspells","https://t.me/notspells"],["game","noncefal","https://steamcommunity.com/id/noncefal"],["project","project:necro","https://t.me/necrovisual"]]
 };
 const LRC = `
 ВСТАВЬ_СЮДА_ТАЙМИНГИ
@@ -282,14 +280,13 @@ $("copy").onclick = () => copyText(location.href);
 // пока не вошли, кнопки под экраном входа не нажимаются с клавиатуры
 document.querySelector("main").inert = true;
 const ARROW = `<svg class="brand go" viewBox="0 0 512 512"><path fill="currentColor" d="M320 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l82.7 0-201.4 201.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L448 109.3 448 192c0 17.7 14.3 32 32 32s32-14.3 32-32l0-160c0-17.7-14.3-32-32-32L320 0zM80 96C35.8 96 0 131.8 0 176L0 432c0 44.2 35.8 80 80 80l256 0c44.2 0 80-35.8 80-80l0-80c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 80c0 8.8-7.2 16-16 16L80 448c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l80 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L80 96z"/></svg>`;
-for (const [i,t,u] of C.links) $("links").insertAdjacentHTML("beforeend", `<a href="${u}" target="_blank" rel="noopener">${I[i]}<span>${t}</span>${ARROW}</a>`);
+for (const [i,t,u] of C.links) $("links").insertAdjacentHTML("beforeend", `<a data-type="${i}" href="${u}" target="_blank" rel="noopener">${I[i]}<span>${t}</span>${ARROW}</a>`);
 for (const [id,f] of [["banner",C.banner],["cover",C.cover],["ava",C.avatar]]) if (f) $(id).style.backgroundImage = `url("${f}")`;
-// кадр по лицу только для встроенной картинки
 if (C.avatar.startsWith("data:")) Object.assign($("ava").style, {backgroundSize:"165%", backgroundPosition:"100% 63%"});
-if (!C.avatar) $("ava").prepend(C.nick[0].toUpperCase());
+if (!C.avatar && !C.discordAvatar) $("ava").prepend(C.nick[0].toUpperCase());
 
 const fly = $("ava").cloneNode(true);
-fly.removeAttribute("id"); fly.querySelector(".moon").remove();
+fly.removeAttribute("id"); fly.querySelector(".moon")?.remove();
 $("gate").prepend(fly);
 if (C.banner) $("enter").style.setProperty("--wall", `url("${C.banner.slice(0,5) === "data:" ? C.banner : new URL(C.banner, location.href).href}")`);
 history.scrollRestoration = "manual";
@@ -297,16 +294,22 @@ $("ava").style.visibility = "hidden";
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const au = C.music ? new Audio(C.music) : null;
 
+let bioTimer;
 function typeBio(i = 0) {
+  clearTimeout(bioTimer);
   $("bio").classList.toggle("typing", i < C.bio.length);
   $("bio").textContent = C.bio.slice(0,i);
-  if (i < C.bio.length) setTimeout(typeBio, 38, i+1);
+  if (i < C.bio.length) bioTimer = setTimeout(typeBio, 38, i+1);
 }
 $("enter").onclick = () => {
   $("enter").onclick = null;
   scrollTo(0, 0);
   document.querySelector("main").inert = false;
-  if (au) { au.loop = true; au.volume = $("vol").value; au.play().catch(() => $("play").click()); }
+  if (au) {
+    au.loop = true;
+    au.volume = $("vol").value;
+    au.play().catch(() => setPlayState(false));
+  }
   const a = fly.getBoundingClientRect();
   document.body.append(fly);
   Object.assign(fly.style, {position:"fixed",left:a.left+"px",top:a.top+"px",margin:0,zIndex:10});
@@ -333,7 +336,6 @@ function buildLyrics(list) {
   $("lines").replaceChildren(...list.map(([t,text]) => Object.assign(document.createElement("p"), {textContent:text, onclick:() => seekTo(t)})));
 }
 buildLyrics(C.lyrics.length > 1 ? C.lyrics : [[0, "ищу текст…"]]);
-// синхронный текст сам из lrclib, если свой не вставлен
 async function autoLyrics() {
   if (C.lyrics.length > 1) return;
   try {
@@ -345,11 +347,15 @@ async function autoLyrics() {
   } catch { buildLyrics([[0, "текста нет, просто слушай"]]); }
 }
 autoLyrics();
-$("play").onclick = () => {
-  playing = !playing;
+
+function setPlayState(state) {
+  playing = state;
   $("play").innerHTML = playing ? `<svg class="brand" viewBox="0 0 384 512"><path fill="currentColor" d="M48 32C21.5 32 0 53.5 0 80L0 432c0 26.5 21.5 48 48 48l64 0c26.5 0 48-21.5 48-48l0-352c0-26.5-21.5-48-48-48L48 32zm224 0c-26.5 0-48 21.5-48 48l0 352c0 26.5 21.5 48 48 48l64 0c26.5 0 48-21.5 48-48l0-352c0-26.5-21.5-48-48-48l-64 0z"/></svg>` : `<svg class="brand" viewBox="0 0 448 512"><path fill="currentColor" d="M91.2 36.9c-12.4-6.8-27.4-6.5-39.6 .7S32 57.9 32 72l0 368c0 14.1 7.5 27.2 19.6 34.4s27.2 7.5 39.6 .7l336-184c12.8-7 20.8-20.5 20.8-35.1s-8-28.1-20.8-35.1l-336-184z"/></svg>`;
   $("play").setAttribute("aria-label", playing ? "Пауза" : "Играть");
-  if (au) playing ? au.play().catch(()=>{}) : au.pause();
+}
+$("play").onclick = () => {
+  setPlayState(!playing);
+  if (au) playing ? au.play().catch(() => setPlayState(false)) : au.pause();
 };
 $("seek").oninput = e => seekTo(e.target.value/1000*length());
 $("vol").oninput = e => { if (au) au.volume = e.target.value; };
@@ -399,7 +405,7 @@ requestAnimationFrame(function frame(now) {
   }
   requestAnimationFrame(frame);
 });
-// громкость: 12 палочек, вести пальцем влево-вправо
+// громкость
 const eqv = $("vol").parentElement;
 eqv.className = "eqv";
 const bars = document.createElement("span");
@@ -411,7 +417,6 @@ for (let i = 0; i < 12; i++) {
   bars.append(bar);
 }
 eqv.prepend(bars);
-// громкость: кнопка, которая разъезжается в ползунок
 eqv.classList.add("gl");
 let hide;
 const keepOpen = () => { clearTimeout(hide); hide = setTimeout(() => eqv.classList.remove("open"), 2500); };
@@ -422,11 +427,9 @@ eqv.addEventListener("click", e => {
   keepOpen();
 });
 $("vol").addEventListener("input", keepOpen);
-// не сворачивать, пока палец держит ползунок
 $("vol").addEventListener("pointerdown", () => clearTimeout(hide));
 for (const ev of ["pointerup", "pointercancel"]) $("vol").addEventListener(ev, keepOpen);
 $("vol").addEventListener("focus", () => { eqv.classList.add("open"); keepOpen(); });
-// заливка догоняет палец с инерцией
 const heavy = [$("seek"), $("vol")].map(el => ({el, v: el.value / el.max}));
 let prev = performance.now();
 requestAnimationFrame(function glide(now) {
@@ -438,20 +441,30 @@ requestAnimationFrame(function glide(now) {
   }
   requestAnimationFrame(glide);
 });
-// дискорд-ссылка: копируем ник
+// ссылки без http копируются по клику
 for (const a of $("links").children) {
   const raw = a.getAttribute("href");
-  if (!raw.startsWith("http")) { a.href = "#"; a.removeAttribute("target"); a.onclick = e => { e.preventDefault(); copyText(raw); }; }
+  if (!raw.startsWith("http")) {
+    a.href = "#";
+    a.removeAttribute("target");
+    a.onclick = e => { e.preventDefault(); copyText(a.querySelector("span").textContent); };
+  }
 }
-// всё из Discord через Lanyard
+
+// ===== ИНТЕГРАЦИЯ DISCORD (Lanyard + dcdn) =====
 const STATE = {online:["в сети","#7fcf8a"], idle:["отошёл","#e5c15c"], dnd:["не беспокоить","#e0707a"], offline:["не в сети","#6b6e80"]};
 const VERB = ["Играет","Стримит","Слушает","Смотрит","","Соревнуется"];
 const FLAGS = {0:"Discord Staff",1:"Partner",2:"HypeSquad Events",3:"Bug Hunter",6:"Bravery",7:"Brilliance",8:"Balance",9:"Early Supporter",14:"Bug Hunter Gold",17:"Verified Bot Dev",18:"Moderator Alumni",22:"Active Developer"};
 const CDN = "https://cdn.discordapp.com/";
 const make = (tag, cls, text = "") => Object.assign(document.createElement(tag), {className:cls, textContent:text});
 const picture = (src, cls = "") => { const i = make("img", cls); i.alt = ""; i.onerror = () => i.remove(); i.src = src; return i; };
-$("since").parentElement.firstChild.textContent = "в Discord с ";
-$("since").textContent = new Date(Number(BigInt(C.discordId || 0) >> 22n) + 1420070400000).toLocaleDateString("ru-RU", {month:"long", year:"numeric"});
+
+try {
+  if (C.discordId && /^\d+$/.test(C.discordId)) {
+    const created = Number(BigInt(C.discordId) >> 22n) + 1420070400000;
+    $("since").textContent = new Date(created).toLocaleDateString("ru-RU", {month:"long", year:"numeric"});
+  }
+} catch {}
 
 function art(a) {
   const id = a.assets?.large_image;
@@ -460,6 +473,7 @@ function art(a) {
   if (id.startsWith("mp:")) return "https://media.discordapp.net/" + id.slice(3);
   return CDN + "app-assets/" + a.application_id + "/" + id + ".png";
 }
+
 let live = [];
 function tick() {
   for (const {el, t} of live) {
@@ -468,18 +482,34 @@ function tick() {
     el.textContent = t.end ? `${time(Math.min(gone, (t.end - t.start)/1000))} / ${time((t.end - t.start)/1000)}` : `идёт ${time(gone)}`;
   }
 }
+
 function profile(d) {
-  const u = d.discord_user, name = u.global_name || u.display_name || u.username;
-  C.nick = u.username;
+  const u = d.discord_user || d.user;
+  if (!u) return;
+  const name = u.global_name || u.display_name || u.username;
+  C.nick = name;
   document.querySelectorAll(".nick").forEach(e => e.textContent = name);
   document.querySelector('[data-k="handle"]').textContent = u.username;
   document.title = name;
+
+  // Обновляем ссылку на Discord в блоке Connections реальным юзернеймом
+  const dsLink = $("links").querySelector('a[data-type="discord"] span');
+  if (dsLink && u.username) dsLink.textContent = u.username;
+
   const deco = u.avatar_decoration_data?.asset;
   for (const a of [$("ava"), fly]) {
-    if (C.discordAvatar && u.avatar) Object.assign(a.style, {backgroundImage:`url("${CDN}avatars/${u.id}/${u.avatar}.${u.avatar.startsWith("a_") ? "gif" : "png"}?size=256")`, backgroundSize:"cover", backgroundPosition:"center"});
+    if (C.discordAvatar) {
+      const avaUrl = u.avatar
+        ? `${CDN}avatars/${u.id}/${u.avatar}.${u.avatar.startsWith("a_") ? "gif" : "png"}?size=256`
+        : `${CDN}embed/avatars/${Number((BigInt(u.id) >> 22n) % 6n)}.png`;
+      Object.assign(a.style, {backgroundImage:`url("${avaUrl}")`, backgroundSize:"cover", backgroundPosition:"center"});
+      // Убираем первую букву ника, если она была нарисована до загрузки аватарки
+      for (const node of [...a.childNodes]) if (node.nodeType === 3) node.remove();
+    }
     a.querySelector(".deco")?.remove();
     if (deco) a.append(picture(`${CDN}avatar-decoration-presets/${deco}.png?size=240&passthrough=true`, "deco"));
   }
+
   const tags = [];
   const clan = u.primary_guild;
   if (clan?.tag) {
@@ -491,28 +521,49 @@ function profile(d) {
     const i = make("span", "badge icon"); i.title = b.description;
     i.append(picture(`${CDN}badge-icons/${b.icon}.png`)); tags.push(i);
   }
-  if (!dprof?.badges) for (const [bit, label] of Object.entries(FLAGS)) if ((u.public_flags || 0) & (1 << bit)) tags.push(make("span", "badge", label));
+  if (!dprof?.badges) {
+    for (const [bit, label] of Object.entries(FLAGS)) {
+      if ((u.public_flags || 0) & (1 << bit)) tags.push(make("span", "badge", label));
+    }
+  }
   for (const label of C.badges) tags.push(make("span", "badge", label));
   $("badges").replaceChildren(...tags);
 }
+
 let dprof = null, lastLanyard = null, lastKey = "";
-const emptyAct = (title, sub, color) => { const c = make("div", "act empty"), b = make("b", ""); b.append(make("i", ""), title); c.style.setProperty("--c", color || "#6b6e80"); c.append(b, make("small", "dim", sub)); return c; };
+const emptyAct = (title, sub, color) => {
+  const c = make("div", "act empty"), b = make("b", "");
+  b.append(make("i", ""), title);
+  c.style.setProperty("--c", color || "#6b6e80");
+  c.append(b, make("small", "dim", sub));
+  return c;
+};
 $("acts").replaceChildren(make("div", "skel"));
-// banner, pronouns, badges: Lanyard does not carry them
+
 async function fullProfile() {
   try {
-    const r = await fetch("https://dcdn.dstn.to/profile/" + C.discordId);
+    let r = await fetch("https://dcdn.dstn.to/profile/" + C.discordId);
+    if (!r.ok) r = await fetch("https://dcdn.dstn.to/user/" + C.discordId);
     if (!r.ok) return;
-    dprof = await r.json();
+    const data = await r.json();
+    dprof = data.user ? data : { user: data };
   } catch { return; }
+
   const u = dprof.user, p = dprof.user_profile || {};
   profile(lastLanyard || {discord_user: u});
+
   if (u.banner) {
     const url = `${CDN}banners/${u.id}/${u.banner}.${u.banner.startsWith("a_") ? "gif" : "png"}?size=600`;
     Object.assign($("banner").style, {backgroundImage:`url("${url}")`, backgroundSize:"cover", backgroundPosition:"center", filter:"none"});
+    $("enter").style.setProperty("--wall", `url("${url}")`);
   }
+
   const bio = (p.bio || u.bio || "").trim();
-  if (bio) { C.bio = bio; if (document.body.classList.contains("in")) typeBio(); }
+  if (bio) {
+    C.bio = bio;
+    if (document.body.classList.contains("in")) typeBio();
+  }
+
   const URLS = {steam:a=>"https://steamcommunity.com/profiles/"+a.id, github:a=>"https://github.com/"+a.name, twitter:a=>"https://x.com/"+a.name, youtube:a=>"https://youtube.com/channel/"+a.id, spotify:a=>"https://open.spotify.com/user/"+a.id, twitch:a=>"https://twitch.tv/"+a.name, reddit:a=>"https://reddit.com/user/"+a.name, tiktok:a=>"https://tiktok.com/@"+a.name, instagram:a=>"https://instagram.com/"+a.name};
   const ICON = {github:"github", steam:"game", spotify:"note"};
   const have = [...$("links").children].map(a => a.textContent.toLowerCase());
@@ -520,24 +571,33 @@ async function fullProfile() {
     if (have.some(h => h.includes(a.name.toLowerCase()))) continue;
     const u2 = URLS[a.type]?.(a);
     $("links").insertAdjacentHTML("beforeend", `<a href="#">${I[ICON[a.type] || "project"]}<span></span>${ARROW}</a>`);
-    const el = $("links").lastElementChild; el.querySelector("span").textContent = a.name;
-    if (u2) { el.href = u2; el.target = "_blank"; el.rel = "noopener"; } else el.onclick = e => { e.preventDefault(); copyText(a.name); };
+    const el = $("links").lastElementChild;
+    el.querySelector("span").textContent = a.name;
+    if (u2) { el.href = u2; el.target = "_blank"; el.rel = "noopener"; }
+    else el.onclick = e => { e.preventDefault(); copyText(a.name); };
   }
   if (p.pronouns) document.querySelector('[data-k="pronouns"]').textContent = p.pronouns;
 }
+
 function presence(d) {
   const key = d.discord_status + JSON.stringify([d.active_on_discord_desktop, d.active_on_discord_mobile, d.active_on_discord_web, d.activities.map(a => [a.id, a.name, a.state, a.details, a.timestamps?.start])]);
   lastLanyard = d;
   if (key === lastKey) return;
   lastKey = key;
   profile(d);
+
   const [title,color] = STATE[d.discord_status] || STATE.offline;
   const where = [["desktop","компьютер"],["mobile","телефон"],["web","браузер"]].filter(([k]) => d["active_on_discord_" + k]).map(x => x[1]);
   $("dstate").textContent = [title, ...where].join(" · ");
+
   const dot = $("ava").querySelector(".moon");
-  dot.classList.add("on"); dot.style.background = color;
+  dot.textContent = "";
+  dot.classList.add("on");
+  dot.style.background = color;
+
   const custom = d.activities.find(a => a.type === 4);
   document.querySelector('[data-k="bubble"]').textContent = [custom?.emoji?.id ? "" : custom?.emoji?.name, custom?.state].filter(Boolean).join(" ") || C.bubble;
+
   live = [];
   const cards = d.activities.filter(a => a.type !== 4).map(a => {
     const card = make("div", "act"), info = make("div", ""), timer = make("small", "");
@@ -553,14 +613,28 @@ function presence(d) {
   $("acts").replaceChildren(...cards);
   tick();
 }
+
 async function lanyard() {
   try {
     const body = await (await fetch("https://api.lanyard.rest/v1/users/" + C.discordId)).json();
     if (body.success) presence(body.data);
-    else { $("dstate").textContent = "нет данных"; $("acts").replaceChildren(emptyAct("статус пока не виден", "зайди на сервер Lanyard, и он появится")); }
-  } catch { $("dstate").textContent = "нет связи"; $("acts").replaceChildren(emptyAct("статус заработает на сайте", "открой страницу по ссылке, а не файлом")); }
+    else {
+      $("dstate").textContent = "нет данных в Lanyard";
+      $("acts").replaceChildren(emptyAct("статус пока не виден", "зайди на сервер discord.gg/lanyard, и он появится"));
+    }
+  } catch {
+    $("dstate").textContent = "нет связи";
+    $("acts").replaceChildren(emptyAct("статус заработает на сайте", "открой страницу через сервер или хостинг, а не файлом"));
+  }
 }
-if (C.discordId) { fullProfile(); lanyard(); setInterval(lanyard, 15000); setInterval(tick, 1000); }
+
+if (C.discordId) {
+  fullProfile();
+  lanyard();
+  setInterval(lanyard, 15000);
+  setInterval(tick, 1000);
+}
+
 // ПК: наклон карточек и подсветка за курсором
 if (matchMedia("(hover:hover) and (pointer:fine)").matches && !calm) for (const el of document.querySelectorAll("section")) {
   el.addEventListener("pointermove", e => {
