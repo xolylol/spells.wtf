@@ -4,784 +4,286 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>profile</title>
-<script>
-try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme:light)").matches?"light":"dark";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="dark"}
-</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap">
 <style>
-/* две темы зеркальны: чёрное и белое меняются местами, акцент всегда обратен фону */
 :root{
-  color-scheme:dark;
-  --bg:#000;--pan:#0d0d0d;--in:#1b1b1b;--ln:#2c2c2c;--tx:#f2f2f2;--dim:#8a8a8a;
-  --ac:#ef8be3;--on-ac:#170f19;--sh:0 24px 60px -28px #000;
-  --s-on:#8fd19a;--s-idle:#d9bf6a;--s-dnd:#e07a84;--s-off:#6c6c6c;--st:var(--s-off);
-  --wall:none;--ava:none;
-  --cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M3 2l14 8-6 1.5L8 18z' fill='%23fff' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --cur-p:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M3 2l14 8-6 1.5L8 18z' fill='%23000' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
-:root[data-theme=light]{
-  color-scheme:light;
-  --bg:#fff;--pan:#f2f2f2;--in:#e5e5e5;--ln:#d2d2d2;--tx:#0d0d0d;--dim:#6a6a6a;
-  --ac:#b64ca8;--on-ac:#fff;--sh:0 24px 60px -30px #0004;
-  --s-on:#2b8a43;--s-idle:#9a7d1c;--s-dnd:#c0394a;--s-off:#9b9b9b;
-  --cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M3 2l14 8-6 1.5L8 18z' fill='%23000' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --cur-p:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M3 2l14 8-6 1.5L8 18z' fill='%23fff' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --bg:#0b0b0b;--pan:#161616;--in:#262626;--ln:#2e2e2e;
+  --tx:#f0f0f0;--dim:#8c8c8c;--ac:#ff82ee;--on-ac:#1a0f19;
+  --st:#6c6c6c;--wall:none;--ava:none;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{cursor:var(--cur) 3 2,auto}
-html,body{min-height:100%}
 body{
   background:var(--bg);color:var(--tx);
   font:14px/1.5 "Onest","Segoe UI",system-ui,sans-serif;
+  min-height:100vh;min-height:100dvh;display:grid;place-items:center;
   padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
-  display:grid;place-items:start center;min-height:100vh;min-height:100dvh;
 }
-body::before{content:"";position:fixed;inset:-24px;z-index:-1;background:var(--wall) center/cover;filter:grayscale(1) blur(6px)}
-body::after{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 12% 8%,#b64ca822,transparent 38%),radial-gradient(ellipse at 88% 82%,#7654c522,transparent 34%),linear-gradient(var(--bg),var(--bg));opacity:.72}
+body::before{content:"";position:fixed;inset:-12px;z-index:-1;background:linear-gradient(#0007,#000b),var(--wall) center/cover;filter:blur(3px)}
 ::selection{background:var(--ac);color:var(--on-ac)}
 a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;background:none;border:0}
-a,button,.row:not(.static),input[type=range],#lines p,#enter{cursor:var(--cur-p) 3 2,pointer}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.dim{color:var(--dim)}
-.pk{color:var(--tx);font-weight:500}
+[hidden]{display:none!important}
+.dim{color:var(--dim)}.pink{color:var(--ac)}
 .ic{width:14px;height:14px;fill:currentColor;flex:none}
-.av{background:var(--ava) center/cover,var(--in);border:1px solid var(--ln);flex:none;display:block}
 
-/* окна */
-.shell{display:grid;gap:16px;width:100%;max-width:1000px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
-.win{position:relative;background:var(--pan);border:1px solid var(--ln);border-radius:10px;box-shadow:var(--sh);overflow:hidden;transition:opacity .6s ease,translate .6s cubic-bezier(.2,.8,.2,1)}
-.win::before{
-  content:"";position:absolute;z-index:3;top:0;left:0;right:0;height:2px;
-  background:linear-gradient(90deg,
-    #91889e 0%,#c9a0dc 18%,#f3eff7 32%,#c9a0dc 46%,
-    #91889e 62%,#c9a0dc 78%,#f3eff7 90%,#91889e 100%);
-  background-size:220% 100%;
-  animation:topline-shimmer 5.5s linear infinite;
-  box-shadow:0 0 5px #c9a0dc55,0 0 13px #c9a0dc25;
-  pointer-events:none
+.shell{display:grid;gap:12px;width:100%;max-width:960px;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);align-items:start}
+.win{
+  background:var(--wmk,none) 0 0/240px 130px,var(--pan);
+  border:1px solid var(--ln);border-radius:6px;box-shadow:0 20px 60px -20px #000;overflow:hidden;
 }
-@keyframes topline-shimmer{
-  0%{background-position:100% 50%;filter:brightness(.82)}
-  50%{filter:brightness(1.22)}
-  100%{background-position:-120% 50%;filter:brightness(.92)}
-}
-@media(prefers-reduced-motion:reduce){.win::before{animation:none;background-position:50% 50%}}
-#main{transition:height .38s cubic-bezier(.22,.75,.25,1),opacity .6s ease,translate .6s cubic-bezier(.2,.8,.2,1)}
-body:not(.in) .win{opacity:0;translate:0 12px}
-.in .win+.win{transition-delay:.12s}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 12px}
-.title{font-size:26px;font-weight:700;letter-spacing:-.01em;line-height:1.15;overflow-wrap:anywhere}
-.hc{display:flex;align-items:center;gap:8px;min-width:0}
-#q{width:160px;min-width:0;background:var(--in);border:1px solid var(--ln);border-radius:6px;color:var(--tx);padding:6px 10px;font:inherit;transition:border-color .2s}
-#q::placeholder{color:var(--dim)}
-#q:focus{outline:0;border-color:var(--ac)}
-.ib{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--ln);border-radius:6px;background:var(--in);flex:none;transition:background .2s,color .2s,border-color .2s,scale .15s}
-.ib:hover{background:var(--ac);color:var(--on-ac);border-color:var(--ac)}
-.ib:active{scale:.94}
-.ib .ic{width:16px;height:16px;transition:rotate .6s cubic-bezier(.3,.8,.3,1)}
-:root[data-theme=light] .ib .ic{rotate:180deg}
+.title{font-size:26px;font-weight:700;letter-spacing:-.01em;line-height:1.15;overflow-wrap:anywhere;text-shadow:0 0 14px #ff82ee77}
+header{padding:16px 16px 12px}
+.rb{height:2px;background:linear-gradient(90deg,#ff4d4d,#ffb84d,#f4ff4d,#4dff88,#4dc9ff,#8b5dff,#ff4de1);box-shadow:0 0 8px #ff82ee33}
 
-nav{position:relative;display:flex;gap:6px;padding:8px 10px;box-shadow:inset 0 -1px var(--ln);overflow-x:auto;scrollbar-width:none}
+nav{display:flex;gap:2px;padding:0 10px;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
-nav button{display:flex;align-items:center;gap:7px;padding:8px 13px;color:var(--dim);white-space:nowrap;border:1px solid transparent;border-radius:10px;background:var(--in);transition:color .2s,background .2s,border-color .2s,translate .2s}
-nav button:hover{color:var(--tx);translate:0 -1px}nav button[aria-selected=true]{color:var(--on-ac);background:var(--ac);border-color:var(--ac)}
-.ind{display:none}
-.ind.ready{transition:translate .35s cubic-bezier(.3,.8,.3,1),width .35s cubic-bezier(.3,.8,.3,1)}
+nav button{display:flex;align-items:center;gap:7px;padding:12px 12px 10px;white-space:nowrap;border-bottom:2px solid transparent;transition:color .15s}
+nav button:hover{color:var(--ac)}
+nav button[aria-selected=true]{color:var(--ac);border-bottom-color:var(--ac);box-shadow:0 8px 12px -10px var(--ac)}
 
-.pane{display:none;padding:14px;gap:12px;min-height:330px;align-content:start}
-.pane.on{display:grid;animation:pane-in .38s cubic-bezier(.2,.75,.25,1) both;will-change:opacity,translate,filter}
-.project-meta{display:none}
-.module-count{display:flex;align-items:baseline;gap:9px;padding:8px 0}
-.module-count strong{font-size:32px;line-height:1;font-weight:700;color:var(--tx)}
-.module-pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-.module-pills button{border:1px solid var(--ln);border-radius:999px;padding:7px 13px;font:inherit;font-size:12px;color:var(--dim);background:var(--in);transition:background .2s,color .2s,border-color .2s,translate .2s,box-shadow .2s}.module-pills button:hover{translate:0 -1px;color:var(--tx);border-color:var(--ac)}.module-pills button[aria-pressed=true]{background:var(--ac);color:var(--on-ac);border-color:var(--ac);box-shadow:0 0 16px #ef8be333}.module-pills button b{font-weight:700;margin-left:5px}.module-types{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.module-types span{font-size:11px;color:var(--dim);border:1px solid var(--ln);border-radius:999px;padding:4px 8px;background:var(--in)}
-@media(max-width:480px){}
-@keyframes pane-in{
-  from{opacity:0;translate:0 9px;filter:blur(2px)}
-  to{opacity:1;translate:0 0;filter:blur(0)}
-}
-@media(prefers-reduced-motion:reduce){
-  nav button,nav .ind,#main,.pane.on{transition:none!important;animation:none!important}
-}
-.card{background:var(--element);border:1px solid var(--ln);border-radius:6px;padding:12px 14px;min-width:0}
-.card h2{font-size:12.5px;font-weight:500;color:var(--dim);margin-bottom:8px}
-#bio{white-space:pre-line;min-height:88px;font-size:15px;line-height:1.65}
-#bio.t::after{content:"";display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-.18em;background:var(--ac);animation:bl 1s steps(1) infinite}
-@keyframes bl{50%{opacity:0}}
-.kv{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
-.kv span:last-child{text-align:right;overflow-wrap:anywhere}
-#badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#badges:empty{display:none}
-.badge{display:flex;align-items:center;gap:5px;border:1px solid var(--ln);border-radius:999px;padding:1px 9px;font-size:12px}
-.badge img{width:16px;height:16px}
+.pane{display:none;padding:2px 14px 16px;gap:0 14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start}
+.pane.on{display:grid}
+.grp{position:relative;margin-top:16px;border:1px solid var(--ln);border-radius:3px;background:#1a1a1a99;padding:14px 8px 8px;min-width:0}
+.grp>h2{position:absolute;top:-10px;left:8px;padding:0 5px;background:var(--pan);font-size:13px;font-weight:500;line-height:18px}
 
-.row{display:flex;align-items:center;gap:10px;padding:6px 4px;border-radius:6px;width:100%;text-align:left;transition:background .2s}
-.row:not(.static):hover{background:var(--in)}
-.row.gone{display:none}
-.ico{width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--ln);border-radius:6px;background:var(--in);flex:none}
-.row .v{margin-left:auto;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%}
-.arr{width:11px;height:11px;fill:var(--dim);flex:none;transition:translate .2s,fill .2s}
-.row:hover .arr{translate:2px -2px;fill:var(--tx)}
+.row{display:flex;align-items:center;gap:10px;padding:5px 6px;border-radius:4px;width:100%;text-align:left;transition:background .15s}
+a.row:hover,.row.copy:hover{background:#ffffff0d}
+.row.copy{cursor:pointer}
+.sq{width:16px;height:16px;border-radius:4px;background:var(--ac);flex:none}
+.sq.off{background:var(--in);box-shadow:inset 0 0 0 1px #3c3c3c}
+.v{margin-left:auto;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.arr{width:10px;height:10px;fill:var(--dim);flex:none}
+a.row:hover .arr{fill:var(--ac)}
+.bio{white-space:pre-line;padding:4px 6px;font-size:14.5px;line-height:1.65}
 
-.np{display:grid;grid-template-columns:64px 1fr;gap:6px 14px;align-items:center}
-.cover{width:64px;height:64px;border-radius:6px;background:var(--in) center/cover;border:1px solid var(--ln)}
-.np .nm{font-weight:700;overflow-wrap:anywhere}
-.ctl{grid-column:1/3;display:grid;gap:8px;margin-top:8px}
-.tm{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;color:var(--dim);font-size:12.5px}
-.vol{margin-left:auto;display:flex;align-items:center;gap:8px;flex:0 1 150px;min-width:110px}
-.btn{border:1px solid var(--ln);background:var(--in);border-radius:6px;padding:4px 14px;color:var(--tx);transition:background .2s,color .2s,border-color .2s,scale .15s}
-.btn:hover{background:var(--ac);color:var(--on-ac);border-color:var(--ac)}
-.btn:active{scale:.96}
-input[type=range]{-webkit-appearance:none;appearance:none;height:16px;background:transparent;--p:0%;flex:1;min-width:0}
-input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(var(--ac),var(--ac)) 0/var(--p) 100% no-repeat,var(--ln)}
-input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--ln)}
+/* music */
+.np{display:grid;grid-template-columns:56px 1fr;gap:6px 12px;align-items:center;padding:4px 6px}
+.cover{width:56px;height:56px;border-radius:4px;border:1px solid var(--ln);background:var(--in) center/cover}
+.np .nm{font-weight:700;overflow-wrap:anywhere;line-height:1.3}
+.ctl{grid-column:1/3;display:grid;gap:6px;margin-top:6px}
+.tm{display:flex;align-items:center;justify-content:space-between;color:var(--dim);font-size:12.5px}
+.vol{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:12.5px}
+.btn{border:1px solid var(--ln);background:var(--in);border-radius:4px;padding:3px 14px;transition:color .15s,border-color .15s}
+.btn:hover{color:var(--ac);border-color:var(--ac)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:16px;background:transparent;--p:0%;flex:1;min-width:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(var(--ac),var(--ac)) 0/var(--p) 100% no-repeat,var(--in)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--in)}
 input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--ac)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;margin-top:-3px;border-radius:50%;background:var(--ac);border:0}
 input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--ac);border:0}
-.lw{height:min(170px,34vh);overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 25%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 25%,#000 70%,transparent)}
-#lines{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-#lines p{height:34px;line-height:34px;font-size:16px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s}
-#lines p.on{color:var(--tx);font-weight:500}
+.lw{height:150px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 25%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 25%,#000 70%,transparent)}
+#lines{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#lines p{height:30px;line-height:30px;padding:0 6px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:color .25s}
+#lines p.on{color:var(--ac);font-weight:500}
 
-footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--ln)}
-footer .av{width:24px;height:24px;border-radius:50%}
-footer #bub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}
+/* footer */
+footer{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--ln);font-size:13px;min-width:0}
+footer b{font-weight:500;white-space:nowrap}
+#bub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{background:var(--ava) center/cover,var(--in);border:1px solid var(--ln);display:block;flex:none}
+footer .av{width:20px;height:20px;border-radius:50%}
 
-/* правое окно */
-.ph{padding:12px 16px;border-bottom:1px solid var(--ln);font-weight:500}
-.who{display:flex;align-items:center;gap:14px;padding:16px 16px 12px}
-.avw{position:relative;flex:none}
-.av.big{width:68px;height:68px;border-radius:12px}
-.sd{position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:var(--st);border:3px solid var(--pan);transition:background .3s}
-.who .nm{font-size:18px;font-weight:700;overflow-wrap:anywhere;line-height:1.2}
-#flags{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 14px}
-.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ln);border-radius:999px;padding:2px 10px 2px 8px;font-size:12.5px;background:var(--bg)}
+/* discord window */
+.ph{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-bottom:1px solid var(--ln);font-size:13px;color:var(--ac)}
+.ph span:last-child{display:flex;align-items:center;gap:6px;color:var(--dim)}
+.ph i{width:8px;height:8px;border-radius:50%;background:var(--st)}
+.who{display:flex;align-items:center;gap:14px;padding:16px 16px 10px}
+.av.big{width:60px;height:60px;border-radius:6px}
+.who .nm{font-size:17px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+#devs{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px}
+#devs:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 8px;border-radius:4px;background:#2a2a2a;color:var(--dim);font-size:12px}
 .chip .ic{width:11px;height:11px}
-.chip.st .ic{color:var(--st)}
 .side{padding:0 14px 14px}
-.act{display:flex;gap:12px;align-items:center;padding:8px 0}
-.act img{width:48px;height:48px;border-radius:6px;object-fit:cover;flex:none}
-.act div{min-width:0;overflow-wrap:anywhere}.act small{display:block;color:var(--dim)}
+.act{display:flex;gap:12px;align-items:center;padding:6px}
 .act+.act{border-top:1px solid var(--ln)}
+.act img{width:44px;height:44px;border-radius:4px;object-fit:cover;flex:none}
+.act>div{min-width:0;overflow-wrap:anywhere}
+.act small{display:block;color:var(--dim)}
+.bar{height:3px;background:var(--ln);margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--ac)}
 
-/* вход */
-#enter{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:16px;background:var(--bg);transition:opacity .5s,visibility .5s}
-#enter::before{content:"";position:absolute;inset:-24px;background:var(--wall) center/cover;filter:grayscale(1) blur(10px);opacity:.35}
-.gate{position:relative;width:min(320px,100%);padding:28px 22px 22px;display:grid;justify-items:center;gap:14px;text-align:center;background:var(--pan);border:1px solid var(--ln);border-radius:10px;box-shadow:var(--sh)}
-.gate .av{width:84px;height:84px;border-radius:50%}
-.gate .title{font-size:24px}
-.themes{display:flex;gap:8px}
-.th{display:flex;align-items:center;gap:8px;border:1px solid var(--ln);background:var(--in);border-radius:999px;padding:5px 14px 5px 8px;color:var(--dim);transition:border-color .2s,color .2s,background .2s}
-.th:hover{color:var(--tx)}
-.th[aria-pressed=true]{border-color:var(--ac);color:var(--tx)}
-.sw{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px #808080}
-.sw.d{background:#000}.sw.l{background:#fff}
-.go{padding:7px 34px}
+/* gate */
+#enter{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:16px;background:#000a;backdrop-filter:blur(6px);cursor:pointer;transition:opacity .35s,visibility .35s}
 .in #enter{opacity:0;visibility:hidden}
-
-/* смена темы: круг разворачивается от кнопки */
-::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
-::view-transition-old(root){z-index:1}
-::view-transition-new(root){z-index:2}
-html.theming *{transition:background-color .45s,color .45s,border-color .45s,fill .45s,box-shadow .45s!important}
+.gate{width:min(300px,100%);padding:26px 20px 20px;display:grid;justify-items:center;gap:12px;text-align:center}
+.gate .av{width:76px;height:76px;border-radius:50%}
+.gate .title{font-size:24px}
 
 @media(max-width:820px){
   .shell{grid-template-columns:minmax(0,1fr)}
-  .pane{min-height:0}
 }
-@media(max-width:480px){
-  body{padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
-  header{flex-wrap:wrap;padding:14px 12px 10px}
+@media(max-width:560px){
+  .pane{grid-template-columns:minmax(0,1fr)}
   .title{font-size:22px}
-  .hc{width:100%}
-  #q{flex:1;width:auto}
-  .pane{padding:10px}
-  .card{padding:10px 12px}
-  .row .v{max-width:45%}
-  .vol{flex:1 1 100%;margin-left:0}
-  .who{padding:14px 12px 10px}
-  #flags{padding:0 12px 12px}
-  .side{padding:0 10px 10px}
 }
-@media(prefers-reduced-motion:reduce){
-  *,::before,::after{animation:none!important;transition:none!important}
-}
-
-/* NECRO / muted lavender theme */
-:root{
-  --bg:#1e1b26;              /* Background */
-  --pan:#18161f;             /* Tab */
-  --in:#292630;              /* Inline */
-  --element:#24212b;          /* Element */
-  --hovered:#494354;          /* HoveredElement */
-  --ln:#3e3947;              /* Outline */
-  --tx:#f3eff7;              /* Text */
-  --dim:#91889e;             /* InactiveText */
-  --ac:#c9a0dc;              /* Accent */
-  --gradient:#bdb2c9;        /* Gradient */
-  --on-ac:#1e1b26;
-  --sh:0 28px 90px -38px #000;
-}
-:root[data-theme=light]{
-  --bg:#f1edf3;--pan:#e8e1eb;--in:#ddd5e2;--element:#e5dfe9;
-  --hovered:#d4cbdc;--ln:#c5b8cb;--tx:#211a25;--dim:#756879;
-  --ac:#a783bd;--gradient:#bdb2c9;--on-ac:#fff;
-  --sh:0 24px 60px -32px #5d4760;
-}
-body{
-  background:var(--bg);
-  background-image:
-    radial-gradient(ellipse at 8% 0%,#c9a0dc12,transparent 34%),
-    radial-gradient(ellipse at 100% 90%,#bdb2c910,transparent 36%),
-    linear-gradient(135deg,transparent 49.8%,#ffffff04 50%,transparent 50.2%);
-}
-body::after{
-  opacity:.55;
-  background:
-    linear-gradient(var(--bg),var(--bg));
-}
-.shell{max-width:1080px;gap:12px;grid-template-columns:minmax(0,1.55fr) minmax(280px,.9fr)}
-.win{
-  border-radius:0;
-  border:1px solid var(--ln);
-  background:
-    repeating-linear-gradient(135deg,transparent 0 92px,#bdb2c906 93px 94px,transparent 95px 188px),
-    var(--pan);
-  box-shadow:0 22px 70px #0008,0 0 0 1px #0008;
-}
-.win::before{
-  height:2px;
-  background:linear-gradient(90deg,var(--ac) 0%,var(--gradient) 52%,transparent 100%);
-}
-header{padding:15px 16px 12px}
-.title{
-  font-size:25px;
-  letter-spacing:-.045em;
-  text-shadow:0 0 18px #c9a0dc30;
-}
-#q,.ib,.card,.ico,.btn,.project-shot,.gate,.th,.badge,.chip,.cover,.act img{
-  border-radius:0!important;
-}
-#q{background:var(--in);border-color:var(--ln)}
-.ib{background:var(--element);border-color:var(--ln)}
-nav{
-  position:relative;isolation:isolate;
-  gap:3px;padding:7px 10px 0;
-  border-top:1px solid var(--ln);
-  box-shadow:inset 0 -1px var(--ln);
-}
-nav button{
-  position:relative;z-index:1;
-  border:1px solid transparent;border-radius:0!important;
-  background:transparent;
-  padding:9px 12px 11px;
-  color:var(--dim);
-  transition:color .24s ease,translate .24s ease,background .24s ease;
-}
-nav button:hover{translate:0 -1px;background:color-mix(in srgb,var(--hovered) 42%,transparent);color:var(--tx)}
-nav button[aria-selected=true]{
-  color:var(--tx);background:transparent;border-color:transparent;
-  text-shadow:0 0 14px color-mix(in srgb,var(--ac) 35%,transparent);
-}
-nav button[aria-selected=true]::after{content:none}
-nav .ind{
-  display:block;position:absolute;z-index:0;left:10px;bottom:0;height:2px;width:0;
-  translate:0 0;background:var(--ac);
-  box-shadow:0 0 7px color-mix(in srgb,var(--ac) 62%,transparent),0 0 18px color-mix(in srgb,var(--ac) 24%,transparent);
-  pointer-events:none;opacity:0;
-}
-nav .ind.ready{
-  opacity:1;
-  transition:translate .42s cubic-bezier(.22,.8,.25,1),width .42s cubic-bezier(.22,.8,.25,1),opacity .2s ease;
-}
-nav button[aria-selected=true] svg{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ac) 40%,transparent))}
-
-.pane{padding:13px;gap:11px}
-.card{
-  background:var(--element);
-  border:1px solid var(--ln);
-  padding:12px 13px;
-  position:relative;
-}
-.card h2{
-  display:flex;align-items:center;gap:8px;
-  text-transform:lowercase;letter-spacing:.035em;
-  color:var(--tx);font-size:12px;
-}
-.card h2::before{content:"";width:5px;height:5px;background:var(--ac);box-shadow:0 0 8px #c9a0dc88;display:inline-block}
-.module-pills{gap:5px}
-.module-pills button{
-  border-radius:0!important;
-  background:var(--pan);
-  border:1px solid var(--ln);
-  padding:6px 10px;
-  color:var(--dim);
-  position:relative;
-}
-.module-pills button::before{
-  content:"";display:inline-block;width:6px;height:6px;margin-right:7px;
-  border:1px solid #82748a;vertical-align:1px;
-}
-.module-pills button:hover{translate:0 0;background:var(--hovered);border-color:var(--gradient);color:var(--tx)}
-.module-pills button[aria-pressed=true]{
-  background:var(--hovered);color:var(--ac);border-color:var(--ac);
-  box-shadow:inset 0 -2px var(--ac),0 0 14px #c9a0dc20;
-}
-.module-pills button[aria-pressed=true]::before{
-  background:var(--ac);border-color:var(--ac);box-shadow:0 0 7px var(--ac);
-}
-.module-types{gap:5px}
-.module-types span{
-  border-radius:0!important;background:var(--pan);border-color:var(--ln);
-  padding:4px 7px;letter-spacing:.01em;
-}
-.module-count strong{font-size:38px;letter-spacing:-.06em;color:var(--ac);text-shadow:0 0 18px #c9a0dc38}
-.row{border-radius:0!important}
-.row:not(.static):hover{background:var(--hovered)}
-.ico{border-radius:0!important}
-.btn{border-radius:0!important;background:var(--element);border-color:var(--ln)}
-.btn:hover{background:var(--hovered);color:var(--ac);border-color:var(--ac)}
-footer{background:var(--pan);border-top:1px solid var(--ln)}
-footer .av{border-radius:50%!important}
-.ph{background:var(--pan)}
-.who .nm{letter-spacing:-.025em}
-.chip{border-radius:0!important;background:var(--element)}
-#flags{gap:4px}
-.gate{border-radius:0!important;border-color:var(--ln)}
-.gate .av{border-radius:50%!important}
-.th{border-radius:0!important}
-.sw{border-radius:50%!important}
-input[type=range]::-webkit-slider-runnable-track{border-radius:0}
-input[type=range]::-moz-range-track{border-radius:0}
-@media(max-width:820px){
-  .shell{grid-template-columns:minmax(0,1fr)}
-}
-
-
-/* Animated custom nickname */
-.nick{
-  color:var(--tx);
-  text-shadow:0 0 5px color-mix(in srgb,var(--ac) 62%,transparent),
-              0 0 13px color-mix(in srgb,var(--ac) 48%,transparent),
-              0 0 25px color-mix(in srgb,var(--ac) 24%,transparent);
-  animation:nick-glow 2.8s ease-in-out infinite;
-}
-@keyframes nick-glow{
-  0%,100%{
-    text-shadow:0 0 4px color-mix(in srgb,var(--ac) 48%,transparent),
-                0 0 10px color-mix(in srgb,var(--ac) 35%,transparent),
-                0 0 18px color-mix(in srgb,var(--ac) 16%,transparent);
-    filter:brightness(1);
-  }
-  50%{
-    text-shadow:0 0 6px color-mix(in srgb,var(--ac) 85%,transparent),
-                0 0 16px color-mix(in srgb,var(--ac) 65%,transparent),
-                0 0 30px color-mix(in srgb,var(--ac) 35%,transparent);
-    filter:brightness(1.13);
-  }
-}
-#activityCard[hidden]{display:none!important}
-#activityCard:not([hidden]){animation:activity-in .35s ease both}
-@keyframes activity-in{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
-@media(prefers-reduced-motion:reduce){.nick{animation:none}}
-
-
-/* ambient layer + interaction polish */
-#ambient{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.62}
-.shell{position:relative;z-index:1}
-#enter{z-index:9}
-#toast{position:fixed;z-index:30;left:50%;bottom:max(22px,env(safe-area-inset-bottom));translate:-50% 14px;
-  padding:9px 15px;background:var(--element);border:1px solid var(--ac);color:var(--tx);
-  box-shadow:0 8px 30px #0005;font-size:12px;letter-spacing:.02em;opacity:0;visibility:hidden;
-  transition:opacity .22s ease,translate .22s ease,visibility .22s}
-#toast.show{opacity:1;visibility:visible;translate:-50% 0}
-.copyable{cursor:var(--cur-p) 3 2,pointer}
-.copyable:hover{color:var(--ac);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ac) 55%,transparent);text-underline-offset:3px}
-.sd{animation:status-pulse 2.2s ease-in-out infinite}
-@keyframes status-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--st) 0%,transparent)}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--st) 20%,transparent)}}
-.act-progress{height:3px;background:var(--ln);margin-top:7px;overflow:hidden;position:relative}
-.act-progress>i{display:block;height:100%;width:0;background:var(--ac);box-shadow:0 0 8px color-mix(in srgb,var(--ac) 60%,transparent)}
-#enter .gate{animation:gate-arrive .65s cubic-bezier(.2,.8,.2,1) both}
-@keyframes gate-arrive{from{opacity:0;translate:0 12px;filter:blur(9px)}to{opacity:1;translate:0 0;filter:blur(0)}}
-body.in #enter{opacity:0;visibility:hidden;filter:blur(12px);scale:1.025}
-body.in .shell{animation:screen-reveal .82s cubic-bezier(.2,.8,.2,1) both}
-body.in .shell::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:8;background:linear-gradient(transparent 48%,color-mix(in srgb,var(--ac) 16%,transparent) 50%,transparent 52%);opacity:0;animation:glitch-sweep .72s steps(2,end) both}
-@keyframes screen-reveal{0%{opacity:0;filter:blur(16px) contrast(1.5);translate:0 8px}45%{opacity:.85;filter:blur(3px) contrast(1.25);translate:-2px 0}58%{translate:2px 0}72%{translate:-1px 0;filter:blur(0) contrast(1.05)}100%{opacity:1;filter:none;translate:0 0}}
-@keyframes glitch-sweep{0%{opacity:0;transform:translateY(-100%)}18%{opacity:.7;transform:translateY(15%)}32%{opacity:.18;transform:translateY(28%)}55%{opacity:.35;transform:translateY(55%)}100%{opacity:0;transform:translateY(120%)}}
-@media(hover:none),(pointer:coarse){#ambient{display:none}}
-@media(prefers-reduced-motion:reduce){
- #ambient{display:none}.sd{animation:none!important}#toast{transition:none}
- body.in .shell,#enter .gate,body.in #enter,body.in .shell::after{animation:none!important;filter:none!important;scale:1!important}
-}
-
 </style>
 </head>
 <body>
-<canvas id="ambient" aria-hidden="true"></canvas><div id="toast" role="status" aria-live="polite">скопировано</div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="i-user" viewBox="0 0 16 16"><path d="M8 2a3 3 0 100 6 3 3 0 000-6zM2.500 14c0-3 2.400-5 5.500-5s5.500 2 5.500 5z"/></symbol>
+<symbol id="i-user" viewBox="0 0 16 16"><path d="M8 2a3 3 0 100 6 3 3 0 000-6zM2.5 14c0-3 2.4-5 5.5-5s5.500 2 5.500 5z"/></symbol>
 <symbol id="i-link" viewBox="0 0 16 16"><path d="M6 4h2v2H6a2 2 0 000 4h2v2H6a4 4 0 010-8zm4 0a4 4 0 010 8H8v-2h2a2 2 0 000-4H8V4zM6 7h4v2H6z"/></symbol>
 <symbol id="i-note" viewBox="0 0 16 16"><path d="M6 2h8v8.500a2.500 2.500 0 11-2-2.450V5H8v7a2.500 2.500 0 11-2-2.450z"/></symbol>
-<symbol id="i-discord" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M3 3l3-1 .6 1h2.800l.6-1 3 1 1.200 8-3 2-.9-1.300H5.700L4.800 13l-3-2zM6 6.500a1.300 1.500 0 100 3 1.300 1.500 0 000-3zm4 0a1.300 1.500 0 100 3 1.300 1.500 0 000-3z"/></symbol>
-<symbol id="i-telegram" viewBox="0 0 16 16"><path d="M14.500 2L1.500 7.200l3.800 1.400L6 13l2.300-2.600 3 2.300z"/></symbol>
-<symbol id="i-steam" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1.500a6.500 6.500 0 100 13 6.500 6.500 0 000-13zM8 4.500a3.500 3.500 0 110 7 3.500 3.500 0 010-7zm0 2a1.500 1.500 0 100 3 1.500 1.500 0 000-3z"/></symbol>
-<symbol id="i-project" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1l6 3.500v7L8 15l-6-3.500v-7zM8 3.300 4 5.600l4 2.300 4-2.300z"/></symbol>
-<symbol id="i-dot" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4"/></symbol>
 <symbol id="i-pc" viewBox="0 0 16 16"><path d="M2 2h12v9H9v2h2v1.500H5V13h2v-2H2z"/></symbol>
 <symbol id="i-phone" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M5 1h6v14H5zm2 11v1.500h2V12z"/></symbol>
-<symbol id="i-arrow" viewBox="0 0 16 16"><path d="M5 3h8v8h-2V6.400L4.400 13 3 11.600 9.600 5H5z"/></symbol>
+<symbol id="i-web" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1.500a6.500 6.500 0 100 13 6.500 6.500 0 000-13zM3.500 8a4.500 4.500 0 119 0 4.500 4.500 0 01-9 0z"/></symbol>
+<symbol id="i-arr" viewBox="0 0 16 16"><path d="M5 3h8v8h-2V6.400L4.400 13 3 11.600 9.600 5H5z"/></symbol>
 </defs></svg>
 
-<div id="enter" role="dialog" aria-label="вход">
-  <div class="gate">
-    <i class="av"></i>
-    <b class="title nick"></b>
-    <div class="themes" role="group" aria-label="тема">
-      <button class="th" data-th="dark" aria-pressed="false"><i class="sw d"></i>тёмная</button>
-      <button class="th" data-th="light" aria-pressed="false"><i class="sw l"></i>светлая</button>
-    </div>
-    <button class="btn go" id="go">войти</button>
-  </div>
-</div>
+<div id="enter"><div class="gate win"><i class="av"></i><b class="title" data-nick></b><button class="btn" id="go">enter</button></div></div>
 
-<main class="shell" inert>
-  <section class="win" id="main">
-    <header>
-      <div class="title nick"></div>
-      <div class="hc">
-        <input id="q" type="search" placeholder="поиск" aria-label="поиск по ссылкам" autocomplete="off">
-        <button class="ib" id="theme" aria-label="сменить тему" title="тема"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 2.500a5.500 5.500 0 010 11z"/></svg></button>
-      </div>
-    </header>
+<main class="shell">
+  <section class="win">
+    <header><div class="title" data-nick></div></header>
+    <div class="rb"></div>
     <nav role="tablist">
       <button role="tab" data-t="p" aria-selected="true"><svg class="ic"><use href="#i-user"/></svg>profile</button>
       <button role="tab" data-t="l" aria-selected="false"><svg class="ic"><use href="#i-link"/></svg>links</button>
       <button role="tab" data-t="m" aria-selected="false"><svg class="ic"><use href="#i-note"/></svg>music</button>
-      <button role="tab" data-t="n" aria-selected="false"><svg class="ic"><use href="#i-project"/></svg>necro</button>
-      <i class="ind" id="ind"></i>
     </nav>
+
     <div class="pane on" id="p">
-      <section class="card"><h2>bio</h2><div id="bio"></div></section>
-      <section class="card"><h2>info</h2>
-        <div class="kv"><span class="dim">username</span><span data-k="handle"></span></div>
-        <div class="kv"><span class="dim">pronouns</span><span data-k="pronouns"></span></div>
-        <div class="kv"><span class="dim">в discord с</span><span data-k="since"></span></div>
-        <div id="badges"></div>
+      <section class="grp"><h2>bio</h2><div class="bio" id="bio"></div></section>
+      <section class="grp"><h2>info</h2>
+        <div class="row"><i class="sq off"></i>username<span class="v" data-k="handle"></span></div>
+        <div class="row" id="rPron"><i class="sq off"></i>pronouns<span class="v" id="pron"></span></div>
+        <div class="row"><i class="sq off"></i>discord since<span class="v" id="since"></span></div>
       </section>
     </div>
+
     <div class="pane" id="l">
-      <section class="card"><h2>connections</h2><div id="links"></div></section>
-      <section class="card"><h2>contact</h2>
-        <a class="row" id="msg" target="_blank" rel="noopener"><i class="ico"><svg class="ic"><use href="#i-telegram"/></svg></i>написать в telegram<svg class="arr"><use href="#i-arrow"/></svg></a>
+      <section class="grp"><h2>connections</h2><div id="links"></div></section>
+      <section class="grp"><h2>contact</h2>
+        <a class="row" id="msg" target="_blank" rel="noopener"><i class="sq"></i>telegram<svg class="arr" style="margin-left:auto"><use href="#i-arr"/></svg></a>
       </section>
     </div>
+
     <div class="pane" id="m">
-      <section class="card"><h2>now playing</h2>
-        <div class="np"><div class="cover" id="cover"></div><div><div class="nm" data-k="song"></div><div class="dim" data-k="artist"></div></div>
+      <section class="grp"><h2>now playing</h2>
+        <div class="np">
+          <div class="cover" id="cover"></div>
+          <div><div class="nm" id="song"></div><div class="dim" id="artist"></div></div>
           <div class="ctl">
-            <input type="range" id="seek" min="0" max="1000" value="0" aria-label="перемотка">
-            <div class="tm"><span id="cur">0:00</span><button class="btn" id="play">pause</button><span id="dur">0:00</span><span class="vol"><span>vol</span><input type="range" id="vol" min="0" max="1" step=".05" value=".4" aria-label="громкость"></span></div>
+            <input type="range" id="seek" min="0" max="1000" value="0" aria-label="seek">
+            <div class="tm"><span id="cur">0:00</span><button class="btn" id="play">pause</button><span id="dur">0:00</span></div>
+            <div class="vol"><span>vol</span><input type="range" id="vol" min="0" max="1" step=".05" value=".4" aria-label="volume"></div>
           </div>
         </div>
       </section>
-      <section class="card"><h2>lyrics</h2><div class="lw"><div id="lines"></div></div></section>
+      <section class="grp"><h2>lyrics</h2><div class="lw"><div id="lines"></div></div></section>
     </div>
-    <div class="pane" id="n">
-      <section class="card">
-        <h2>necro / project</h2>
-        <div class="kv"><span class="dim">project</span><span class="pk">necro</span></div>
-        <div class="kv"><span class="dim">game</span><span>Fling Things and People</span></div>
-        <div class="kv"><span class="dim">status</span><span>in development</span></div>
-        <div class="dim" style="margin-top:8px">built at 3am. somehow still works.</div>
-      </section>
-      <section class="card">
-        <h2>GUI modules</h2>
-        <div class="module-count"><strong id="functionTotal">270</strong><span class="dim" id="functionLabel">controls in the whole script</span></div>
-        <div class="module-pills" id="functionFilters" aria-label="Filter controls by tab">
-          <button type="button" data-scope="All" aria-pressed="true">All <b>270</b></button>
-          <button type="button" data-scope="Home" aria-pressed="false">Home <b>7</b></button>
-          <button type="button" data-scope="Self" aria-pressed="false">Self <b>9</b></button>
-          <button type="button" data-scope="Players" aria-pressed="false">Players <b>74</b></button>
-          <button type="button" data-scope="World" aria-pressed="false">World <b>52</b></button>
-          <button type="button" data-scope="Pallet" aria-pressed="false">Pallet <b>57</b></button>
-          <button type="button" data-scope="Line" aria-pressed="false">Line <b>26</b></button>
-          <button type="button" data-scope="Camera" aria-pressed="false">Camera <b>7</b></button>
-          <button type="button" data-scope="Utilities" aria-pressed="false">Utilities <b>37</b></button>
-          <button type="button" data-scope="Settings" aria-pressed="false">Settings <b>1</b></button>
-        </div>
-        <div class="module-types" aria-label="Control type totals">
-          <span>Toggle 89</span><span>Button 17</span><span>Dropdown 42</span><span>Slider 76</span><span>Colorpicker 38</span><span>Textbox 6</span><span>Keybind 2</span>
-        </div>
-      </section>
 
-    </div>
-    <footer><i class="av"></i><b class="nick"></b><span id="bub"></span></footer>
+    <footer><i class="av"></i><b data-nick></b><span class="pink" id="sep" hidden>·</span><span class="pink" id="bub"></span></footer>
   </section>
 
   <aside class="win">
-    <div class="ph">discord</div>
+    <div class="ph"><span>discord</span><span><i></i><span id="stText">offline</span></span></div>
     <div class="who">
-      <div class="avw"><i class="av big"></i><i class="sd"></i></div>
-      <div><div class="nm nick"></div><div class="dim" data-k="handle"></div></div>
+      <i class="av big"></i>
+      <div><div class="nm" data-nick></div><div class="dim" data-k="handle"></div></div>
     </div>
-    <div id="flags"></div>
-    <div class="side"><section class="card" id="activityCard" hidden><h2>activity</h2><div id="acts"></div></section></div>
+    <div id="devs"></div>
+    <div class="side"><section class="grp" id="actGrp" hidden><h2>activity</h2><div id="acts"></div></section></div>
   </aside>
 </main>
-<div id="shotbox" aria-hidden="true" style="position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;background:#000c;backdrop-filter:blur(8px)">
-  <img id="shotlarge" alt="necro screenshot" style="max-width:min(1100px,96vw);max-height:90vh;object-fit:contain;border:1px solid #555;border-radius:8px;box-shadow:0 24px 80px #0009">
-</div>
 
 <script>
-// ===== МЕНЯЙ ТОЛЬКО ЭТО =====
+// ===== CONFIG =====
 const C = {
-  nick:"! gg0thsp", handle:"username", pronouns:"he/him", since:"2026", bubble:"",
+  nick:"! gg0thsp", pronouns:"he/him", bubble:"",
   bio:"сижу ночью, днём делаю вид что нет\nрисую, ломаю, собираю заново\nслушаю то, от чего маме не по себе\nв тг отвечаю быстрее, чем в дс",
-  discordBio:false,       // true = брать био из профиля Discord
   avatar:"avatar.jpg", banner:"banner.jpg",
+  watermark:true,          // бледный диагональный ник на панелях
+  discordAvatar:false,     // true = аватарка из Discord
+  discordId:"1549111934392209601",
+  message:"https://t.me/notspells",
   tracks:[
     {song:"howling", artist:"whatsaheart", music:"music/howling   whatsaheart.m4a", cover:"music/howling.jpg", lrc:"lrc/howling.lrc"},
     {song:"they wanna kill themselves when i hang up", artist:"gothviolence", music:"music/they wanna kill themselves when i hang up   gothviolence.m4a", cover:"music/they wanna kill themselves when i hang up.jpg", lrc:"lrc/gothviolence.lrc"}
   ],
-  lyrics:[[0,"♪"]],
-  message:"https://t.me/notspells",
-  discordId:"1549111934392209601",
-  discordAvatar:false,    // true = аватарка прямо из Discord
-  badges:[],
-  // ссылка без http показывается просто текстом, без кликов
+  // [тип, текст, ссылка]; без http = просто текст, клик копирует
   links:[["discord","username","username"],["telegram","@notspells","https://t.me/notspells"],["steam","noncefal","https://steamcommunity.com/id/noncefal"],["project","project:necro","https://t.me/necrovisual"]]
 };
 Object.assign(C, C.tracks[Math.random() * C.tracks.length | 0]);
-// ============================
-const $ = id => document.getElementById(id), root = document.documentElement.style, html = document.documentElement;
-const make = (tag, cls, text = "") => Object.assign(document.createElement(tag), {className:cls, textContent:text});
-const time = s => Math.floor(s/60) + ":" + String(Math.floor(s%60)).padStart(2,"0");
+// ==================
+
+const $ = id => document.getElementById(id), root = document.documentElement.style;
+const make = (tag, cls = "", text = "") => Object.assign(document.createElement(tag), {className:cls, textContent:text});
+const fmt = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 const CDN = "https://cdn.discordapp.com/";
-const ic = n => `<svg class="ic"><use href="#i-${n}"/></svg>`;
-const url = f => `url("${f.startsWith("data:") ? f : encodeURI(f)}")`;
-const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const cssUrl = f => `url("${(f.startsWith("data:") ? f : new URL(f, location.href).href).replace(/"/g, "%22")}")`;
+const icon = n => `<svg class="ic"><use href="#i-${n}"/></svg>`;
 
+// init
+document.title = C.nick;
+document.querySelectorAll("[data-nick]").forEach(e => e.textContent = C.nick);
+if (C.avatar) root.setProperty("--ava", cssUrl(C.avatar));
+if (C.banner) root.setProperty("--wall", cssUrl(C.banner));
+if (C.watermark) {
+  const t = C.nick.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='240' height='130'><text x='120' y='70' text-anchor='middle' transform='rotate(-25 120 65)' font-family='sans-serif' font-size='22' font-weight='700' fill='white' fill-opacity='.04'>${t}</text></svg>`;
+  root.setProperty("--wmk", `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+}
+$("bio").textContent = C.bio;
+$("bub").textContent = C.bubble; $("sep").hidden = !C.bubble;
+if (C.pronouns) $("pron").textContent = C.pronouns; else $("rPron").hidden = true;
+if (C.message) $("msg").href = C.message; else $("msg").closest(".grp").hidden = true;
+if (C.cover) $("cover").style.backgroundImage = cssUrl(C.cover);
+$("song").textContent = C.song; $("artist").textContent = C.artist;
+try {
+  if (/^\d+$/.test(C.discordId)) $("since").textContent = new Date(Number(BigInt(C.discordId) >> 22n) + 1420070400000).toLocaleDateString("ru-RU", {month:"long", year:"numeric"});
+} catch {}
 
-// Ambient particles: only on fine pointers, and never while the tab is hidden.
-(() => {
-  const canvas = $("ambient"), ctx = canvas?.getContext("2d");
-  if (!canvas || !ctx || matchMedia("(pointer:coarse)").matches ||
-      matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-  let w = 0, h = 0, raf = 0, particles = [];
-  const count = Math.min(58, Math.max(24, Math.floor(innerWidth / 24)));
-  const resize = () => {
-    const dpr = Math.min(devicePixelRatio || 1, 1.5);
-    w = innerWidth; h = innerHeight;
-    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
-    canvas.style.width = w+"px"; canvas.style.height = h+"px";
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    particles = Array.from({length:count}, () => ({
-      x:Math.random()*w,y:Math.random()*h,r:.6+Math.random()*1.8,
-      vx:(Math.random()-.5)*.22,vy:.12+Math.random()*.34,
-      a:.12+Math.random()*.28,phase:Math.random()*6.28,
-      petal:Math.random()>.72,rot:Math.random()*6.28,spin:(Math.random()-.5)*.004
-    }));
+// click-to-copy: клик по host копирует текст flash-элемента и на секунду пишет "copied"
+function bindCopy(host, flash) {
+  let busy = false;
+  host.classList.add("copy"); host.title = "copy";
+  host.onclick = async e => {
+    e.preventDefault(); if (busy) return;
+    const v = flash.textContent; if (!v) return;
+    try { await navigator.clipboard.writeText(v); } catch {}
+    busy = true; flash.textContent = "copied";
+    setTimeout(() => { flash.textContent = v; busy = false; }, 900);
   };
-  const draw = () => {
-    if (document.hidden) { raf=0; return; }
-    ctx.clearRect(0,0,w,h);
-    const accent = getComputedStyle(document.documentElement).getPropertyValue("--ac").trim() || "#c9a0dc";
-    for (const p of particles) {
-      p.x += p.vx + Math.sin(p.phase += .006)*.08; p.y += p.vy; p.rot += p.spin;
-      if (p.y > h+12) {p.y=-10;p.x=Math.random()*w}
-      if (p.x < -12) p.x=w+8; if (p.x>w+12) p.x=-8;
-      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.globalAlpha=p.a;ctx.fillStyle=accent;
-      if(p.petal){ctx.beginPath();ctx.ellipse(0,0,p.r*1.5,p.r*.65,0,0,Math.PI*2);ctx.fill()}
-      else{ctx.beginPath();ctx.arc(0,0,p.r,0,Math.PI*2);ctx.fill()}
-      ctx.restore();
-    }
-    raf=requestAnimationFrame(draw);
-  };
-  const resume=()=>{if(!document.hidden&&!raf)raf=requestAnimationFrame(draw)};
-  const pause=()=>{if(raf)cancelAnimationFrame(raf);raf=0};
-  addEventListener("resize",resize,{passive:true});
-  document.addEventListener("visibilitychange",()=>document.hidden?pause():resume());
-  resize();resume();
-})();
-
-// Copy username / non-link connection labels with a small toast.
-let toastTimer;
-function copiedToast(){
-  const t=$("toast");t.classList.add("show");
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),1450);
-}
-async function copyText(value){
-  if(!value)return;
-  try{await navigator.clipboard.writeText(value)}
-  catch{
-    const el=make("textarea","");el.value=value;el.style.cssText="position:fixed;opacity:0;pointer-events:none";
-    document.body.append(el);el.select();try{document.execCommand("copy")}catch{}el.remove();
-  }
-  copiedToast();
-}
-function bindCopy(el,value){
-  if(!el||!value)return;
-  el.classList.add("copyable");el.title="нажми, чтобы скопировать";
-  el.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();copyText(value)});
 }
 
-// тема
-let thT;
-function paintTheme(t) {
-  html.dataset.theme = t;
-  document.querySelectorAll(".th").forEach(b => b.setAttribute("aria-pressed", b.dataset.th === t));
-  try { localStorage.setItem("theme", t); } catch {}
-}
-function setTheme(t, from) {
-  if (html.dataset.theme === t) return paintTheme(t);
-  if (!document.startViewTransition || reduce) {
-    html.classList.add("theming"); paintTheme(t);
-    clearTimeout(thT); thT = setTimeout(() => html.classList.remove("theming"), 600);
-    return;
-  }
-  const b = from?.getBoundingClientRect();
-  const x = b ? b.left + b.width / 2 : innerWidth / 2, y = b ? b.top + b.height / 2 : innerHeight / 2;
-  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  const vt = document.startViewTransition(() => paintTheme(t));
-  vt.ready.then(() => html.animate(
-    {clipPath:[`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`]},
-    {duration:700, easing:"cubic-bezier(.65,0,.35,1)", pseudoElement:"::view-transition-new(root)"}
-  )).catch(() => {});
-}
-paintTheme(html.dataset.theme);
-document.querySelectorAll(".th").forEach(b => b.onclick = () => setTheme(b.dataset.th, b));
-$("theme").onclick = e => setTheme(html.dataset.theme === "dark" ? "light" : "dark", e.currentTarget);
-
-function setNick(n) {
-  C.nick = n; document.title = n;
-  document.querySelectorAll(".nick").forEach(e => e.textContent = n);
-}
-setNick(C.nick);
-const gateNick=document.querySelector("#enter .nick");
-if(gateNick){
-  gateNick.textContent="";
-  let gateType=0;
-  const typeGate=()=>{
-    if(gateType<=C.nick.length){gateNick.textContent=C.nick.slice(0,gateType++);setTimeout(typeGate,48)}
-  };
-  if(!reduce)typeGate();else gateNick.textContent=C.nick;
-}
-document.querySelectorAll("[data-k]").forEach(e => e.textContent = C[e.dataset.k]);
-document.querySelectorAll('[data-k="handle"]').forEach(e=>bindCopy(e,C.handle));
-document.querySelectorAll(".who .nm, .gate .title, header .title, footer .nick").forEach(e=>bindCopy(e,C.nick));
-
-if (C.avatar) root.setProperty("--ava", url(C.avatar));
-if (C.banner) root.setProperty("--wall", url(new URL(C.banner, location.href).href.replace(/"/g, "")));
-if (C.cover) $("cover").style.backgroundImage = url(C.cover);
-$("bub").textContent = C.bubble || "";
-if (C.message) $("msg").href = C.message; else $("msg").hidden = true;
-
-// ссылки
-function addLink(type, text, href) {
+// links
+for (const [type, text, href] of C.links) {
   const web = /^https?:/.test(href || "");
-  const a = make(web ? "a" : "div", web ? "row" : "row static");
-  a.dataset.type = type;
-  const cb = make("i", "ico"); cb.innerHTML = ic({discord:"discord",telegram:"telegram",steam:"steam",project:"project"}[type] || "link");
-  a.append(cb, make("span", "", type), make("span", "v", text));
-  if (web) {
-    Object.assign(a, {href, target:"_blank", rel:"noopener"});
-    a.insertAdjacentHTML("beforeend", '<svg class="arr"><use href="#i-arrow"/></svg>');
-  }
-  $("links").append(a);
-}
-for (const l of C.links) addLink(...l);
-for(const row of $("links").children){
-  const label=row.querySelector(".v");
-  if(row.classList.contains("static")) bindCopy(row,label?.textContent||"");
-  else if(label) bindCopy(label,label.textContent);
+  const r = make(web ? "a" : "button", "row"); r.dataset.type = type;
+  const v = make("span", "v", text);
+  r.append(make("i", "sq"), make("span", "", type), v);
+  if (web) { Object.assign(r, {href, target:"_blank", rel:"noopener"}); r.insertAdjacentHTML("beforeend", '<svg class="arr"><use href="#i-arr"/></svg>'); }
+  else { r.type = "button"; bindCopy(r, v); }
+  $("links").append(r);
 }
 
-
-// вкладки и поиск
-const ind = $("ind");
-function moveInd() {
-  const b = document.querySelector("nav [aria-selected=true]"); if (!b) return;
-  ind.style.width = Math.max(18, b.offsetWidth - 18) + "px";
-  ind.style.translate = (b.offsetLeft + 9) + "px 0";
-}
-let tabHeightTimer;
-const tab = id => {
-  const main = $("main");
-  const current = document.querySelector("#main .pane.on");
-  if (current?.id === id) return;
-  const oldHeight = main.getBoundingClientRect().height;
-  main.style.height = oldHeight + "px";
-  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === id));
-  document.querySelectorAll("#main .pane").forEach(p => p.classList.toggle("on", p.id === id));
-  moveInd();
-  requestAnimationFrame(() => {
-    const nextHeight = main.scrollHeight;
-    main.style.height = nextHeight + "px";
-    clearTimeout(tabHeightTimer);
-    tabHeightTimer = setTimeout(() => { main.style.height = "auto"; }, reduce ? 0 : 420);
-  });
-};
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => tab(b.dataset.t));
-$("q").oninput = e => {
-  const v = e.target.value.trim().toLowerCase();
-  if (v) tab("l");
-  for (const r of $("links").children) r.classList.toggle("gone", !!v && !r.textContent.toLowerCase().includes(v));
-};
-moveInd();
-requestAnimationFrame(() => ind.classList.add("ready"));
-addEventListener("resize", () => { moveInd(); if ($("main").style.height) $("main").style.height = "auto"; });
-const shotbox = $("shotbox"), shotlarge = $("shotlarge");
-document.querySelectorAll(".project-shot").forEach(img => img.addEventListener("click", () => {
-  shotlarge.src = img.src;
-  shotbox.style.display = "grid";
-  shotbox.setAttribute("aria-hidden", "false");
-}));
-function closeShot() {
-  shotbox.style.display = "none";
-  shotbox.setAttribute("aria-hidden", "true");
-  shotlarge.removeAttribute("src");
-}
-shotbox.addEventListener("click", e => { if (e.target === shotbox) closeShot(); });
-// Counts are based on GUI control constructors in necro(8).luau.
-// The 12 image-editor controls are grouped into Pallet.
-const moduleCounts = {All:270,Home:7,Self:9,Players:74,World:52,Pallet:57,Line:26,Camera:7,Utilities:37,Settings:1};
-document.querySelectorAll("#functionFilters button").forEach(button => {
-  button.addEventListener("click", () => {
-    const scope = button.dataset.scope;
-    document.querySelectorAll("#functionFilters button").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
-    $("functionTotal").textContent = moduleCounts[scope].toLocaleString("en-US");
-    $("functionLabel").textContent = scope === "All" ? "controls in the whole script" : `controls in ${scope}`;
-  });
+// tabs
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === b.dataset.t));
+  line = -2; // пересчитать позицию текста
 });
-addEventListener("keydown", e => { if (e.key === "Escape") closeShot(); });
-document.fonts?.ready.then(moveInd);
 
-// био
-let bioTimer;
-function typeBio(i = 0) {
-  clearTimeout(bioTimer);
-  $("bio").classList.toggle("t", i < C.bio.length);
-  $("bio").textContent = C.bio.slice(0, i);
-  if (i < C.bio.length) bioTimer = setTimeout(typeBio, 34, i + 1);
-}
-
-// музыка
+// music
 const au = C.music ? new Audio(encodeURI(C.music)) : null;
-let playing = true, pos = 0, line = -2, started = 0, last = performance.now();
-const length = () => au?.duration || C.lyrics.at(-1)[0] + 4;
+const LH = 30, LBOX = 150;
+let playing = true, pos = 0, line = -2, started = 0, last = performance.now(), lyrics = [[0, "ищу текст..."]];
+const length = () => (au && au.duration) || lyrics.at(-1)[0] + 4;
 const setP = el => el.style.setProperty("--p", el.value / el.max * 100 + "%");
-function setPlay(s) { playing = s; $("play").textContent = s ? "pause" : "play"; }
+const setPlay = s => { playing = s; $("play").textContent = s ? "pause" : "play"; };
 function buildLyrics(list) {
-  C.lyrics = list; line = -2;
+  lyrics = list; line = -2;
   $("lines").replaceChildren(...list.map(([t, text]) => Object.assign(document.createElement("p"), {textContent:text, onclick:() => { pos = t; if (au) au.currentTime = t; }})));
 }
-buildLyrics(C.lyrics.length > 1 ? C.lyrics : [[0, "ищу текст..."]]);
+buildLyrics(lyrics);
 (async () => {
   try {
     const r = await fetch(C.lrc); if (!r.ok) throw 0;
-    const list = [...(await r.text()).matchAll(/\[(\d+):(\d+(?:\.\d+)?)\](.*)/g)].map(m => [m[1]*60 + +m[2], m[3].trim()]).filter(l => l[1]);
+    const list = [...(await r.text()).matchAll(/\[(\d+):(\d+(?:\.\d+)?)\](.*)/g)].map(m => [m[1] * 60 + +m[2], m[3].trim()]).filter(l => l[1]);
     if (!list.length) throw 0; buildLyrics(list);
   } catch { buildLyrics([[0, "текста нет, просто слушай"]]); }
 })();
@@ -794,136 +296,84 @@ requestAnimationFrame(function frame(now) {
   if (started) {
     const dur = length();
     pos = au ? au.currentTime : (pos + (playing ? dt : 0)) % dur;
-    $("cur").textContent = time(pos); $("dur").textContent = time(dur);
+    $("cur").textContent = fmt(pos); $("dur").textContent = fmt(dur);
     if (document.activeElement !== $("seek")) { $("seek").value = pos / dur * 1000; setP($("seek")); }
-    const i = C.lyrics.findLastIndex(l => l[0] <= pos);
+    const i = lyrics.findLastIndex(l => l[0] <= pos);
     if (i !== line) {
       line = i;
       [...$("lines").children].forEach((p, n) => p.classList.toggle("on", n === i));
-      $("lines").style.transform = `translateY(${$("lines").parentElement.clientHeight * .4 - Math.max(i, 0) * 34}px)`;
+      $("lines").style.transform = `translateY(${LBOX * .4 - Math.max(i, 0) * LH}px)`;
     }
   }
   requestAnimationFrame(frame);
 });
 
-// вход
-function enter() {
+// gate (нужен ради автоплея музыки)
+$("enter").onclick = () => {
   $("enter").onclick = null;
-  document.querySelector("main").inert = false;
   if (au) { au.loop = true; au.volume = $("vol").value; au.play().catch(() => setPlay(false)); }
-  document.body.classList.add("in");
-  started = 1; typeBio(); moveInd();
-}
-$("enter").onclick = e => { if (!e.target.closest(".th")) enter(); };
+  document.body.classList.add("in"); started = 1;
+};
 
-// ===== DISCORD =====
-const STATE = {online:["online","var(--s-on)"], idle:["idle","var(--s-idle)"], dnd:["dnd","var(--s-dnd)"], offline:["offline","var(--s-off)"]};
-const VERB = ["играет","стримит","слушает","смотрит","","соревнуется"];
-const FLAGS = {0:"Discord Staff",1:"Partner",2:"HypeSquad Events",3:"Bug Hunter",6:"Bravery",7:"Brilliance",8:"Balance",9:"Early Supporter",14:"Bug Hunter Gold",17:"Verified Bot Dev",18:"Moderator Alumni",22:"Active Developer"};
-let dprof = null, lastLanyard = null, lastKey = "", gotData = false, ws = null, hb = 0, tries = 0;
-const emptyAct = (a, b) => { const c = make("div", "act"), d = make("div", ""); d.append(make("div", "", a), make("small", "", b)); c.append(d); return c; };
-$("acts").replaceChildren(emptyAct("загрузка...", ""));
-
-try {
-  if (/^\d+$/.test(C.discordId)) document.querySelector('[data-k="since"]').replaceChildren(new Date(Number(BigInt(C.discordId) >> 22n) + 1420070400000).toLocaleDateString("ru-RU", {month:"long", year:"numeric"}));
-} catch {}
-
-function profile(d) {
-  const u = d.discord_user || d.user; if (!u) return;
-  // Keep the custom animated site nickname; Discord name remains in the handle field.
-  document.querySelectorAll('[data-k="handle"]').forEach(e => e.textContent = u.username);
-  document.querySelectorAll('[data-k="handle"]').forEach(e=>{e.onclick=null;bindCopy(e,u.username)});
-  const ds = $("links").querySelector('[data-type="discord"] .v'); if (ds) ds.textContent = u.username;
-  if (C.discordAvatar && u.avatar) root.setProperty("--ava", `url("${CDN}avatars/${u.id}/${u.avatar}.${u.avatar.startsWith("a_") ? "gif" : "png"}?size=256")`);
-  const tags = [], clan = u.primary_guild;
-  if (clan?.tag) {
-    const c = make("span", "badge");
-    if (clan.badge) { const i = make("img", ""); i.alt = ""; i.onerror = () => i.remove(); i.src = `${CDN}clan-badges/${clan.identity_guild_id}/${clan.badge}.png`; c.append(i); }
-    c.append(clan.tag); tags.push(c);
-  }
-  for (const b of dprof?.badges || []) {
-    const c = make("span", "badge"), i = make("img", ""); i.alt = ""; i.onerror = () => c.remove(); i.src = `${CDN}badge-icons/${b.icon}.png`;
-    c.title = b.description; c.append(i, b.description); tags.push(c);
-  }
-  if (!dprof?.badges) for (const [bit, label] of Object.entries(FLAGS)) if ((u.public_flags || 0) & (1 << bit)) tags.push(make("span", "badge", label));
-  for (const l of C.badges) tags.push(make("span", "badge", l));
-  $("badges").replaceChildren(...tags);
-}
-
-async function fullProfile() {
-  try {
-    let r = await fetch("https://dcdn.dstn.to/profile/" + C.discordId);
-    if (!r.ok) r = await fetch("https://dcdn.dstn.to/user/" + C.discordId);
-    if (!r.ok) return;
-    const data = await r.json(); dprof = data.user ? data : {user:data};
-  } catch { return; }
-  const u = dprof.user, p = dprof.user_profile || {};
-  profile(lastLanyard || {discord_user:u});
-  if (u.banner && !C.banner) root.setProperty("--wall", `url("${CDN}banners/${u.id}/${u.banner}.${u.banner.startsWith("a_") ? "gif" : "png"}?size=600")`);
-  const bio = (p.bio || u.bio || "").trim();
-  if (bio && C.discordBio) { C.bio = bio; if (document.body.classList.contains("in")) typeBio(); }
-  if (p.pronouns) document.querySelector('[data-k="pronouns"]').textContent = p.pronouns;
-}
-
+// discord (lanyard)
+const COL = {online:"#8fd19a", idle:"#d9bf6a", dnd:"#e07a84", offline:"#6c6c6c"};
+const VERB = ["играет", "стримит", "слушает", "смотрит", "", "соревнуется"];
+let live = [], ws, hb, tries = 0, gotData = false;
 function art(a) {
   const id = a.assets?.large_image; if (!id) return "";
   if (id.startsWith("spotify:")) return "https://i.scdn.co/image/" + id.slice(8);
   if (id.startsWith("mp:")) return "https://media.discordapp.net/" + id.slice(3);
   return CDN + "app-assets/" + a.application_id + "/" + id + ".png";
 }
-let live = [];
 function tick() {
-  for (const {el, t} of live) {
+  for (const {el, bar, t} of live) {
     if (!t?.start) continue;
     const gone = Math.max(0, (Date.now() - t.start) / 1000);
-    const total=t.end?(t.end-t.start)/1000:0, elapsed=t.end?Math.min(gone,total):gone;
-    el.textContent = t.end ? `${time(elapsed)} / ${time(total)}` : `идёт ${time(gone)}`;
-    if(this && false){} // keep timer updates independent of activity card order
-    const bar=live.find(x=>x.el===el)?.bar;
-    if(bar)bar.style.width=(total?Math.min(100,elapsed/total*100):0)+"%";
+    const total = t.end ? (t.end - t.start) / 1000 : 0, el_ = t.end ? Math.min(gone, total) : gone;
+    el.textContent = t.end ? `${fmt(el_)} / ${fmt(total)}` : `идёт ${fmt(gone)}`;
+    if (bar) bar.style.width = (total ? Math.min(100, el_ / total * 100) : 0) + "%";
   }
 }
 function presence(d) {
-  const key = d.discord_status + JSON.stringify([d.active_on_discord_desktop, d.active_on_discord_mobile, d.active_on_discord_web, d.activities.map(a => [a.id, a.name, a.state, a.details, a.timestamps?.start])]);
-  lastLanyard = d;
-  if (key === lastKey) return; lastKey = key;
-  profile(d);
-  const [title, color] = STATE[d.discord_status] || STATE.offline;
-  root.setProperty("--st", color);
-  const custom = d.activities.find(a => a.type === 4);
-  const status = [custom?.emoji?.id ? "" : custom?.emoji?.name, custom?.state].filter(Boolean).join(" ");
-  $("bub").textContent = status || "";
-  const flags = [[title, "dot"]];
-  for (const [k, n, i] of [["desktop","пк","pc"],["mobile","телефон","phone"],["web","браузер","link"]]) if (d["active_on_discord_" + k]) flags.push([n, i]);
-  $("flags").replaceChildren(...flags.map(([f, i], n) => { const r = make("span", n ? "chip" : "chip st"); r.innerHTML = ic(i); r.append(f); return r; }));
+  const acts = d.activities || [], u = d.discord_user;
+  if (u) {
+    document.querySelectorAll("[data-k=handle]").forEach(e => { e.textContent = u.username; bindCopy(e.closest(".row") || e, e); });
+    const ds = $("links").querySelector("[data-type=discord] .v"); if (ds) ds.textContent = u.username;
+    if (C.discordAvatar && u.avatar) root.setProperty("--ava", `url("${CDN}avatars/${u.id}/${u.avatar}.${u.avatar.startsWith("a_") ? "gif" : "png"}?size=256")`);
+  }
+  const st = d.discord_status || "offline";
+  root.setProperty("--st", COL[st] || COL.offline); $("stText").textContent = st;
+  const custom = acts.find(a => a.type === 4);
+  const b = [custom?.emoji?.id ? "" : custom?.emoji?.name, custom?.state].filter(Boolean).join(" ") || C.bubble;
+  $("bub").textContent = b; $("sep").hidden = !b;
+  $("devs").replaceChildren(...[["desktop", "pc", "pc"], ["mobile", "phone", "phone"], ["web", "web", "web"]]
+    .filter(([k]) => d["active_on_discord_" + k])
+    .map(([, i, n]) => { const c = make("span", "chip"); c.innerHTML = icon(i); c.append(n); return c; }));
 
   live = [];
-  const realActivities = d.activities.filter(a => a.type !== 4 && (a.name || a.details || a.state));
-  const cards = realActivities.map(a => {
-    const card = make("div", "act"), info = make("div", ""), timer = make("small", ""), src = art(a);
-    if (src) { const i = make("img", ""); i.alt = ""; i.onerror = () => i.remove(); i.src = src; card.append(i); }
-    info.append(make("div", "pk", `${VERB[a.type] || "занят"}: ${a.name}`));
-    for (const l of [a.details, a.state]) if (l) info.append(make("div", "", l));
+  const cards = acts.filter(a => a.type !== 4 && (a.name || a.details || a.state)).map(a => {
+    const card = make("div", "act"), info = make("div"), timer = make("small"), src = art(a);
+    if (src) { const i = make("img"); i.alt = ""; i.onerror = () => i.remove(); i.src = src; card.append(i); }
+    info.append(make("div", "", `${VERB[a.type] || "занят"}: ${a.name}`));
+    for (const l of [a.details, a.state]) if (l) info.append(make("div", "dim", l));
     info.append(timer);
-    if(a.timestamps?.start && a.timestamps?.end && a.timestamps.end>a.timestamps.start){
-      const track=make("div","act-progress"), fill=make("i","");
-      track.append(fill);info.append(track);
-      live.push({el:timer,bar:fill,t:a.timestamps});
-    } else live.push({el:timer,t:a.timestamps});
+    let bar;
+    if (a.timestamps?.start && a.timestamps?.end > a.timestamps.start) {
+      const track = make("div", "bar"); bar = make("i"); track.append(bar); info.append(track);
+    }
+    live.push({el:timer, bar, t:a.timestamps});
     card.append(info); return card;
   });
-  $("activityCard").hidden = cards.length === 0;
+  $("actGrp").hidden = !cards.length;
   $("acts").replaceChildren(...cards); tick();
 }
-const apply = d => { if (!d) return; gotData = true; d.activities ||= []; presence(d); };
-async function lanyard() {
+const apply = d => { if (d) { gotData = true; presence(d); } };
+async function poll() {
   const ctl = new AbortController(), kill = setTimeout(() => ctl.abort(), 8000);
   try {
     const body = await (await fetch("https://api.lanyard.rest/v1/users/" + C.discordId, {signal:ctl.signal, cache:"no-store"})).json();
     if (body.success) apply(body.data);
-    else if (!gotData) $("acts").replaceChildren(emptyAct("статус не виден", "зайди на сервер discord.gg/lanyard, и он появится"));
-  } catch { if (!gotData) $("acts").replaceChildren(emptyAct("нет связи", "пробую снова...")); }
-  finally { clearTimeout(kill); }
+  } catch {} finally { clearTimeout(kill); }
 }
 function connect() {
   try { ws = new WebSocket("wss://api.lanyard.rest/socket"); } catch { return; }
@@ -938,8 +388,8 @@ function connect() {
   ws.onerror = () => ws.close();
 }
 if (C.discordId) {
-  fullProfile(); lanyard(); connect();
-  setInterval(() => { if (!ws || ws.readyState !== 1) lanyard(); }, 15000);
+  poll(); connect();
+  setInterval(() => { if (!ws || ws.readyState !== 1) poll(); }, 15000);
   setInterval(tick, 1000);
 }
 </script>
