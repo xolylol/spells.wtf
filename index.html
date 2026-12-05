@@ -675,8 +675,13 @@ function loadSrc(p) { // tries raw, NFD and NFC names (phone uploads often have 
   let i = 0;
   au.onerror = () => {
     if (++i < list.length) { au.src = list[i]; if (playing && started) au.play().catch(() => {}); return; }
-    console.warn("audio not found:", list[0]);
-    $("artist").textContent = C.artist + " \u00b7 file not found: " + p;
+    console.warn("audio failed:", list[0], au.error);
+    const url = list[0], code = au.error ? au.error.code : 0;
+    $("artist").textContent = C.artist + " \u00b7 audio error " + code + " \u00b7 checking...";
+    fetch(url, {method:"HEAD", cache:"no-store"}).then(r => { // 404 = path/deploy problem, 200 = file is there but the browser can't decode it
+      if (au.getAttribute("src") !== url) return;
+      $("artist").textContent = C.artist + " \u00b7 HTTP " + r.status + " " + (r.headers.get("content-type") || "?") + " " + (r.headers.get("content-length") || "?") + "b \u00b7 code " + code;
+    }).catch(() => { $("artist").textContent = C.artist + " \u00b7 fetch blocked \u00b7 code " + code; });
   };
   au.src = list[0];
 }
