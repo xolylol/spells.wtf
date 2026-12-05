@@ -433,10 +433,10 @@ const C = {
   discordId:"1549111934392209601",
   message:"https://t.me/notspells",
   tracks:[
-    {song:"alien blues", artist:"vundabar", music:"music/alien-blues.m4a", cover:"covers/alien-blues.jpg"},
     {song:"pain", artist:"mapt0v", music:"music/pain.m4a", cover:"covers/pain.jpg"},
     {song:"whore", artist:"wifiskeleton", music:"music/whore.m4a", cover:"covers/whore.jpg"},
-    {song:"скорая помощь", artist:"вышел покурить", music:"music/skoraya-pomosh.m4a", cover:"covers/skoraya-pomosh.jpg"}
+    {song:"скорая помощь", artist:"вышел покурить", music:"music/skoraya-pomosh.m4a", cover:"covers/skoraya-pomosh.jpg"},
+    {song:"свалка", artist:"темный принц", music:"music/svalka.m4a", cover:"covers/svalka.jpg", lrc:"lyrics/svalka.lrc"}
   ],
   links:[["discord","username","username"],["telegram","@notspells","https://t.me/notspells"],["steam","noncefal","https://steamcommunity.com/id/noncefal"],["tiktok","n0tsp3l1s","https://www.tiktok.com/@n0tsp3l1s"],["roblox","waslise","https://www.roblox.com/users/9300895563/profile"],["project","necro","https://t.me/necrovisual"]]
 };
@@ -706,7 +706,7 @@ async function fetchLrc(my) {
 }
 fetchLrc(0);
 async function loadTrack(i) {
-  const my = ++tTok, t = C.tracks[i]; ti = i; Object.assign(C, t);
+  const my = ++tTok, t = C.tracks[i]; ti = i; delete C.lrc; Object.assign(C, t);
   showCover(t);
   $("song").textContent = t.song; $("artist").textContent = t.artist;
   const nb = $("npBox"); nb.classList.remove("tswap"); void nb.offsetWidth; nb.classList.add("tswap");
