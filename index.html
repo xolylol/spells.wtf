@@ -648,8 +648,18 @@ sIn.addEventListener("keydown", e => {
   else if (e.key === "Escape") { sIn.value = ""; sClear(); sIn.blur(); }
 });
 
-let au = C.music ? new Audio(encodeURI(C.music)) : null;
-if (au) { au.preload = "none"; au.onended = () => step(1); }
+let au = C.music ? new Audio() : null;
+function loadSrc(p) { // tries raw, NFD and NFC names (phone uploads often have decomposed unicode); flags a missing file in the artist line
+  const list = [...new Set([p, p.normalize("NFD"), p.normalize("NFC")].map(encodeURI))];
+  let i = 0;
+  au.onerror = () => {
+    if (++i < list.length) { au.src = list[i]; if (playing && started) au.play().catch(() => {}); return; }
+    console.warn("audio not found:", list[0]);
+    $("artist").textContent = C.artist + " \u00b7 file not found: " + p;
+  };
+  au.src = list[0];
+}
+if (au) { au.preload = "none"; au.onended = () => step(1); loadSrc(C.music); }
 const LH = 30, LBOX = 150;
 let playing = true, pos = 0, line = -2, started = 0, last = performance.now(), lyrics = [[0, "looking for lyrics..."]];
 const length = () => (au && au.duration) || lyrics.at(-1)[0] + 4;
@@ -696,7 +706,7 @@ async function loadTrack(i) {
   if (my !== tTok) return;
   $("song").textContent = t.song; $("artist").textContent = t.artist;
   const nb = $("npBox"); nb.classList.remove("tswap"); void nb.offsetWidth; nb.classList.add("tswap");
-  if (au) { au.src = encodeURI(t.music); pos = 0; if (playing && started) au.play().catch(() => setPlay(false)); }
+  if (au) { loadSrc(t.music); pos = 0; if (playing && started) au.play().catch(() => setPlay(false)); }
   buildLyrics([[0, "looking for lyrics..."]]);
   fetchLrc(my);
 }
