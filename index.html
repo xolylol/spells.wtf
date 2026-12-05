@@ -433,10 +433,10 @@ const C = {
   discordId:"1549111934392209601",
   message:"https://t.me/notspells",
   tracks:[
-    {song:"alien blues", artist:"vundabar", music:"music/Alien Blues.m4a", cover:"covers/Alien Blues_track_cover.jpg"},
-    {song:"pain", artist:"mapt0v", music:"music/pain (feat. Alezer) mapt0v (1).m4a", cover:"covers/pain_track_cover.jpg"},
-    {song:"whore", artist:"wifiskeleton", music:"music/whore wifiskeleton.m4a", cover:"covers/whore_track_cover.jpg"},
-    {song:"скорая помощь", artist:"вышел покурить", music:"music/скорая помощь вышел покурить.m4a", cover:"covers/скорая помощь_track_cover.jpg"}
+    {song:"alien blues", artist:"vundabar", music:"music/alien-blues.m4a", cover:"covers/alien-blues.jpg"},
+    {song:"pain", artist:"mapt0v", music:"music/pain.m4a", cover:"covers/pain.jpg"},
+    {song:"whore", artist:"wifiskeleton", music:"music/whore.m4a", cover:"covers/whore.jpg"},
+    {song:"скорая помощь", artist:"вышел покурить", music:"music/skoraya-pomosh.m4a", cover:"covers/skoraya-pomosh.jpg"}
   ],
   links:[["discord","username","username"],["telegram","@notspells","https://t.me/notspells"],["steam","noncefal","https://steamcommunity.com/id/noncefal"],["tiktok","n0tsp3l1s","https://www.tiktok.com/@n0tsp3l1s"],["roblox","waslise","https://www.roblox.com/users/9300895563/profile"],["project","necro","https://t.me/necrovisual"]]
 };
@@ -515,22 +515,7 @@ function setCover(u) {
     im.src = new URL(u, location.href).href;
   });
 }
-async function itunesCover(t) { // fallback: iTunes search by artist+song (cached on the track)
-  if (t._ic !== undefined) return t._ic;
-  t._ic = "";
-  try {
-    const ctl = new AbortController(), k = setTimeout(() => ctl.abort(), 4000);
-    const r = await fetch("https://itunes.apple.com/search?" + new URLSearchParams({term:t.artist + " " + t.song, entity:"song", limit:8}), {signal:ctl.signal});
-    clearTimeout(k);
-    const lc = x => (x || "").toLowerCase(), m = (await r.json()).results.find(x => lc(x.trackName).includes(lc(t.song)) && lc(x.artistName).includes(lc(t.artist)));
-    if (m) t._ic = m.artworkUrl100.replace("100x100bb", "600x600bb");
-  } catch {}
-  return t._ic;
-}
-async function showCover(t) { // own file first, iTunes if it is missing
-  if (t.cover && await setCover(t.cover)) return;
-  await setCover(await itunesCover(t));
-}
+async function showCover(t) { await setCover(t.cover); } // own file only
 showCover(C.tracks[ti]);
 $("song").textContent = C.song; $("artist").textContent = C.artist;
 try {
@@ -760,8 +745,7 @@ async function fetchLrc(my) {
 fetchLrc(0);
 async function loadTrack(i) {
   const my = ++tTok, t = C.tracks[i]; ti = i; Object.assign(C, t);
-  await showCover(t);
-  if (my !== tTok) return;
+  showCover(t);
   $("song").textContent = t.song; $("artist").textContent = t.artist;
   const nb = $("npBox"); nb.classList.remove("tswap"); void nb.offsetWidth; nb.classList.add("tswap");
   if (au) { loadSrc(t.music); pos = 0; if (playing && started) au.play().catch(() => setPlay(false)); }
