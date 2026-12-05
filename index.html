@@ -670,22 +670,54 @@ sIn.addEventListener("keydown", e => {
 });
 
 let au = C.music ? new Audio() : null;
-function loadSrc(p) { // tries raw, NFD and NFC names (phone uploads often have decomposed unicode); flags a missing file in the artist line
-  const list = [...new Set([p, p.normalize("NFD"), p.normalize("NFC")].map(encodeURI))];
+let audioLoadToken = 0;
+function loadSrc(p) {
+  // Resolve paths from the page URL and encode each filename safely.
+  const variants = [...new Set([p, p.normalize("NFD"), p.normalize("NFC")])];
+  const list = variants.map(path => new URL(
+    path.split("/").map(part => encodeURIComponent(part)).join("/"),
+    document.baseURI
+  ).href);
+  const token = ++audioLoadToken;
   let i = 0;
-  au.onerror = () => {
-    if (++i < list.length) { au.src = list[i]; if (playing && started) au.play().catch(() => {}); return; }
-    console.warn("audio failed:", list[0], au.error);
-    const url = list[0], code = au.error ? au.error.code : 0;
-    $("artist").textContent = C.artist + " \u00b7 audio error " + code + " \u00b7 checking...";
-    fetch(url, {method:"HEAD", cache:"no-store"}).then(r => { // 404 = path/deploy problem, 200 = file is there but the browser can't decode it
-      if (au.getAttribute("src") !== url) return;
-      $("artist").textContent = C.artist + " \u00b7 HTTP " + r.status + " " + (r.headers.get("content-type") || "?") + " " + (r.headers.get("content-length") || "?") + "b \u00b7 code " + code;
-    }).catch(() => { $("artist").textContent = C.artist + " \u00b7 fetch blocked \u00b7 code " + code; });
+
+  const tryNext = () => {
+    if (token !== audioLoadToken) return;
+    if (i < list.length) {
+      au.src = list[i++];
+      au.load();
+      return;
+    }
+
+    const code = au.error ? au.error.code : 0;
+    const failedUrl = list[list.length - 1];
+    console.warn("Audio could not be loaded:", failedUrl, au.error);
+    $("artist").textContent = C.artist + " · audio error " + code + " · checking file...";
+
+    fetch(failedUrl, {method:"HEAD", cache:"no-store"})
+      .then(r => {
+        if (token !== audioLoadToken) return;
+        const type = r.headers.get("content-type") || "unknown type";
+        $("artist").textContent = r.ok
+          ? C.artist + " · file found (" + type + "), browser cannot decode it"
+          : C.artist + " · file not found (HTTP " + r.status + ")";
+      })
+      .catch(() => {
+        if (token === audioLoadToken)
+          $("artist").textContent = C.artist + " · audio unavailable (check file path)";
+      });
   };
-  au.src = list[0];
+
+  au.onerror = tryNext;
+  au.onloadedmetadata = () => {
+    if (token !== audioLoadToken) return;
+    $("artist").textContent = C.artist;
+    $("dur").textContent = fmt(au.duration || 0);
+  };
+  au.src = list[i++];
+  au.load();
 }
-if (au) { au.preload = "none"; au.onended = () => step(1); loadSrc(C.music); }
+if (au) { au.preload = "metadata"; au.onended = () => step(1); loadSrc(C.music); }
 const LH = 30, LBOX = 150;
 let playing = true, pos = 0, line = -2, started = 0, last = performance.now(), lyrics = [[0, "looking for lyrics..."]];
 const length = () => (au && au.duration) || lyrics.at(-1)[0] + 4;
