@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<script>var LITE = matchMedia("(pointer:coarse)").matches || innerWidth <= 700 || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4; if (LITE) document.documentElement.classList.add("lite");</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>profile</title>
@@ -318,6 +319,15 @@ input[type=range]:active::-moz-range-thumb{transform:scale(1.7)}
   #mainWin{min-height:0}
   #mainWin,#sideWin{position:static;left:auto;top:auto;width:100%!important;flex:none}
 }
+/* lite mode: phones / weak devices */
+@keyframes liteIn{from{opacity:0}}
+.lite .win::before{animation:none;will-change:auto}
+.lite .title.wave .ch{animation:none;will-change:auto}
+.lite .rb{animation:none;box-shadow:none}
+.lite .playing .cover{animation:none}
+.lite .eq i{animation-duration:1.4s}
+.lite .gate,.lite .in #mainWin,.lite .in #sideWin,.lite .in .pane.on .grp,.lite .act{animation:liteIn .35s both}
+.lite .act.swap{animation:liteIn .25s both}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.shell .win{opacity:1}}
 @media(max-width:560px){
   .pane{grid-template-columns:minmax(0,1fr)}
@@ -423,10 +433,10 @@ const C = {
   discordId:"1549111934392209601",
   message:"https://t.me/notspells",
   tracks:[
-    {song:"alien blues", artist:"vundabar", music:"music/Alien Blues.m4a"},
-    {song:"pain", artist:"mapt0v", music:"music/pain (feat. Alezer) mapt0v (1).m4a"},
-    {song:"whore", artist:"wifiskeleton", music:"music/whore wifiskeleton.m4a"},
-    {song:"скорая помощь", artist:"вышел покурить", music:"music/скорая помощь вышел покурить.m4a"}
+    {song:"alien blues", artist:"vundabar", music:"music/Alien Blues.m4a", cover:"covers/Alien Blues_track_cover.jpg"},
+    {song:"pain", artist:"mapt0v", music:"music/pain (feat. Alezer) mapt0v (1).m4a", cover:"covers/pain_track_cover.jpg"},
+    {song:"whore", artist:"wifiskeleton", music:"music/whore wifiskeleton.m4a", cover:"covers/whore_track_cover.jpg"},
+    {song:"скорая помощь", artist:"вышел покурить", music:"music/скорая помощь вышел покурить.m4a", cover:"covers/скорая помощь_track_cover.jpg"}
   ],
   links:[["discord","username","username"],["telegram","@notspells","https://t.me/notspells"],["steam","noncefal","https://steamcommunity.com/id/noncefal"],["tiktok","n0tsp3l1s","https://www.tiktok.com/@n0tsp3l1s"],["roblox","waslise","https://www.roblox.com/users/9300895563/profile"],["project","necro","https://t.me/necrovisual"]]
 };
@@ -461,7 +471,14 @@ document.querySelectorAll("[data-nick]").forEach(e => {
 });
 if (C.avatar) root.setProperty("--ava", cssUrl(C.avatar));
 if (C.banner) root.setProperty("--ban", cssUrl(C.banner));
-if (C.bg) root.setProperty("--wall", cssUrl(C.bg));
+if (C.bg) {
+  root.setProperty("--wall", cssUrl(C.bg));
+  if (LITE && /\.gif(\?|$)/i.test(C.bg)) { // freeze gif to its first frame: an animated fullscreen bg is the worst phone killer
+    const im = new Image();
+    im.onload = () => { try { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0); root.setProperty("--wall", cssUrl(c.toDataURL("image/jpeg", .8))); } catch {} };
+    im.src = new URL(C.bg, location.href).href;
+  }
+}
 function setWm(theme) {
   if (!C.watermark) return;
   const t = C.nick.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
@@ -491,26 +508,30 @@ document.querySelectorAll("[data-ic]").forEach(e => e.innerHTML = iconFor(e.data
 function setCover(u) {
   const c = $("cover");
   return new Promise(res => {
-    if (!u) { c.classList.remove("has"); c.style.backgroundImage = ""; return res(); }
-    const im = new Image(), t = setTimeout(res, 900);
-    im.onload = () => { clearTimeout(t); c.style.backgroundImage = cssUrl(u); c.classList.add("has"); res(); };
-    im.onerror = () => { clearTimeout(t); c.classList.remove("has"); c.style.backgroundImage = ""; res(); };
+    if (!u) { c.classList.remove("has"); c.style.backgroundImage = ""; return res(false); }
+    const im = new Image(), t = setTimeout(() => res(true), 900);
+    im.onload = () => { clearTimeout(t); c.style.backgroundImage = cssUrl(u); c.classList.add("has"); res(true); };
+    im.onerror = () => { clearTimeout(t); c.classList.remove("has"); c.style.backgroundImage = ""; res(false); };
     im.src = new URL(u, location.href).href;
   });
 }
-async function findCover(t) { // no cover set -> iTunes search by artist+song (cached on the track)
-  if (t.cover !== undefined) return t.cover;
-  t.cover = "";
+async function itunesCover(t) { // fallback: iTunes search by artist+song (cached on the track)
+  if (t._ic !== undefined) return t._ic;
+  t._ic = "";
   try {
     const ctl = new AbortController(), k = setTimeout(() => ctl.abort(), 4000);
     const r = await fetch("https://itunes.apple.com/search?" + new URLSearchParams({term:t.artist + " " + t.song, entity:"song", limit:8}), {signal:ctl.signal});
     clearTimeout(k);
     const lc = x => (x || "").toLowerCase(), m = (await r.json()).results.find(x => lc(x.trackName).includes(lc(t.song)) && lc(x.artistName).includes(lc(t.artist)));
-    if (m) t.cover = m.artworkUrl100.replace("100x100bb", "600x600bb");
+    if (m) t._ic = m.artworkUrl100.replace("100x100bb", "600x600bb");
   } catch {}
-  return t.cover;
+  return t._ic;
 }
-findCover(C.tracks[ti]).then(setCover);
+async function showCover(t) { // own file first, iTunes if it is missing
+  if (t.cover && await setCover(t.cover)) return;
+  await setCover(await itunesCover(t));
+}
+showCover(C.tracks[ti]);
 $("song").textContent = C.song; $("artist").textContent = C.artist;
 try {
   if (/^\d+$/.test(C.discordId)) $("since").textContent = new Date(Number(BigInt(C.discordId) >> 22n) + 1420070400000).toLocaleDateString("ru-RU", {day:"2-digit", month:"2-digit", year:"2-digit"});
@@ -702,7 +723,7 @@ async function fetchLrc(my) {
 fetchLrc(0);
 async function loadTrack(i) {
   const my = ++tTok, t = C.tracks[i]; ti = i; Object.assign(C, t);
-  await setCover(await findCover(t));
+  await showCover(t);
   if (my !== tTok) return;
   $("song").textContent = t.song; $("artist").textContent = t.artist;
   const nb = $("npBox"); nb.classList.remove("tswap"); void nb.offsetWidth; nb.classList.add("tswap");
@@ -982,7 +1003,7 @@ if (C.discordId) {
 </script>
 <script>
 (() => {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || LITE) return;
   const cv = document.createElement("canvas");
   cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none";
   document.body.prepend(cv);
@@ -1109,7 +1130,7 @@ if (C.discordId) {
 
   function frame(now) {
     requestAnimationFrame(frame);
-    if (document.hidden || document.body.classList.contains("dragging") || now - last < (drag ? 14 : 33) || !box.offsetParent || box.closest(".pane:not(.on)")) return;
+    if (document.hidden || document.body.classList.contains("dragging") || now - last < (drag ? 14 : LITE ? 66 : 33) || !box.offsetParent || box.closest(".pane:not(.on)")) return;
     last = now; const t = T(), dt = Math.min(0.1, t - (prevT || t)); prevT = t;
     if (drag) { const b = blobs[drag.i], p = base(b, drag.i, t), k = 1 - Math.exp(-dt * 9);
       b.ox += (drag.tx - p[0] - b.ox) * k; b.oy += (drag.ty - p[1] - b.oy) * k; }
